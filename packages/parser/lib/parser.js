@@ -144,15 +144,8 @@ module.exports.parseForESLint = function parseForESLint(code, parserOptions) {
     }
   });
 
-  for (const { open, close } of templateInfos) {
-    if (
-      syntaxItems.some(
-        (item) =>
-          item.isComment &&
-          item.open === html.slice(...open) &&
-          item.close === html.slice(...close)
-      )
-    ) {
+  for (const { open, close, isComment } of templateInfos) {
+    if (isComment) {
       const start = open[1] + frontmatterOffset;
       const end = close[0] + frontmatterOffset;
       programNode.comments.push({

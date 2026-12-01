@@ -201,6 +201,7 @@ module.exports = class Parser {
         this.result.push({
           open: [top.range[0], top.range[0] + top.value.length],
           close: [syntax.range[1] - syntax.value.length, syntax.range[1]],
+          isComment: top.isComment,
         });
       }
     }

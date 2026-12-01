@@ -89,6 +89,16 @@ describe("basic", () => {
   });
 });
 
+describe("isComment", () => {
+  test("marks comment syntax", () => {
+    expect(
+      parse("<div>{{aa}}{# bb {{ cc }} #}</div>", TWIG).syntax.map(
+        (s) => s.isComment
+      )
+    ).toStrictEqual([undefined, true]);
+  });
+});
+
 describe("error", () => {
   test("nested", () => {
     expect(() => parse("{{{ {{ }} }}}", HANDLEBAR)).toThrow();
