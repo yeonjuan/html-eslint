@@ -1,5 +1,6 @@
 const createRuleTester = require("../rule-tester");
 const rule = require("../../lib/rules/require-input-label");
+const { TEMPLATE_ENGINE_SYNTAX } = require("@html-eslint/parser");
 
 const ruleTester = createRuleTester();
 const templateRuleTester = createRuleTester("espree");
@@ -32,6 +33,30 @@ ruleTester.run("require-input-label", rule, {
     { code: `<input type="image" alt="Submit">` },
     { code: `<input type="image" title="Submit">` },
     { code: `<input type="image" value="Submit">` },
+    {
+      code: `<label for="{{ field_id }}">Name</label><input id="foo" type="text">`,
+      languageOptions: {
+        parserOptions: {
+          templateEngineSyntax: TEMPLATE_ENGINE_SYNTAX.TWIG,
+        },
+      },
+    },
+    {
+      code: `<input id="{{ field_id }}" type="text">`,
+      languageOptions: {
+        parserOptions: {
+          templateEngineSyntax: TEMPLATE_ENGINE_SYNTAX.TWIG,
+        },
+      },
+    },
+    {
+      code: `<input id="foo_{{ suffix }}" type="text">`,
+      languageOptions: {
+        parserOptions: {
+          templateEngineSyntax: TEMPLATE_ENGINE_SYNTAX.TWIG,
+        },
+      },
+    },
   ],
   invalid: [
     {
@@ -84,6 +109,24 @@ ruleTester.run("require-input-label", rule, {
       code: `<input type="image">`,
       errors: [{ messageId: "missingLabel", line: 1, column: 1 }],
     },
+    {
+      code: `<label for="{{ field_id }}">Name</label><input type="text">`,
+      languageOptions: {
+        parserOptions: {
+          templateEngineSyntax: TEMPLATE_ENGINE_SYNTAX.TWIG,
+        },
+      },
+      errors: [{ messageId: "missingLabel", line: 1, column: 41 }],
+    },
+    {
+      code: `<input {{ attrs({id: 'foo'}) }} type="text">`,
+      languageOptions: {
+        parserOptions: {
+          templateEngineSyntax: TEMPLATE_ENGINE_SYNTAX.TWIG,
+        },
+      },
+      errors: [{ messageId: "missingLabel", line: 1, column: 1 }],
+    },
   ],
 });
 
@@ -101,6 +144,8 @@ templateRuleTester.run("[template] require-input-label", rule, {
     },
     { code: 'html`<input type="button" value="Click me">`' },
     { code: 'html`<input type="image" alt="Submit">`' },
+    { code: "html`<input id=${id}>`" },
+    { code: 'html`<label for=${id}>Name</label><input id="foo">`' },
   ],
   invalid: [
     {
@@ -135,6 +180,11 @@ templateRuleTester.run("[template] require-input-label", rule, {
     },
     {
       code: 'html`<input type="image">`',
+      errors: [{ messageId: "missingLabel" }],
+    },
+    {
+      // templated label in outer doc, input in inner doc → inner input not labeled
+      code: 'html`<label for=${id}>Name</label>${html`<input id="foo">`}`',
       errors: [{ messageId: "missingLabel" }],
     },
   ],
