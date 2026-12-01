@@ -14,6 +14,9 @@ ruleTester.run("require-input-label", rule, {
       code: `<label for="foo">Foo</label><textarea id="foo"></textarea>`,
     },
     {
+      code: `<label class="name" for="foo">Foo</label><input id="foo">`,
+    },
+    {
       code: `<input type="hidden">`,
     },
     {
@@ -87,6 +90,10 @@ ruleTester.run("require-input-label", rule, {
     {
       code: `<input id="foo">`,
       errors: [{ messageId: "missingLabel", line: 1, column: 1 }],
+    },
+    {
+      code: `<label for="">Foo</label><input id="foo">`,
+      errors: [{ messageId: "missingLabel", line: 1, column: 26 }],
     },
     // self-labeling types without their labeling attribute
     {
