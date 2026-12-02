@@ -1,5 +1,6 @@
 const createRuleTester = require("../rule-tester");
 const rule = require("../../lib/rules/require-img-alt");
+const { TEMPLATE_ENGINE_SYNTAX } = require("@html-eslint/parser");
 
 const ruleTester = createRuleTester();
 const templateRuleTester = createRuleTester("espree");
@@ -122,6 +123,59 @@ ruleTester.run("require-img-alt", rule, {
           column: 5,
           endLine: 4,
           endColumn: 28,
+        },
+      ],
+    },
+    {
+      code: `<img {{ attrs({alt: 'image description'}) }}>`,
+      languageOptions: {
+        parserOptions: {
+          templateEngineSyntax: TEMPLATE_ENGINE_SYNTAX.TWIG,
+        },
+      },
+      errors: [
+        {
+          messageId: "missingAlt",
+          line: 1,
+          column: 1,
+          suggestions: [],
+        },
+      ],
+    },
+    {
+      code: `<img {% if alt %}alt="{{ alt }}"{% endif %}>`,
+      languageOptions: {
+        parserOptions: {
+          templateEngineSyntax: TEMPLATE_ENGINE_SYNTAX.TWIG,
+        },
+      },
+      errors: [
+        {
+          messageId: "missingAlt",
+          line: 1,
+          column: 1,
+          suggestions: [],
+        },
+      ],
+    },
+    {
+      code: `<img src="{{ src }}">`,
+      languageOptions: {
+        parserOptions: {
+          templateEngineSyntax: TEMPLATE_ENGINE_SYNTAX.TWIG,
+        },
+      },
+      errors: [
+        {
+          messageId: "missingAlt",
+          line: 1,
+          column: 1,
+          suggestions: [
+            {
+              messageId: "insertAlt",
+              output: `<img src="{{ src }}" alt="">`,
+            },
+          ],
         },
       ],
     },
