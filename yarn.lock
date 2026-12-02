@@ -2743,7 +2743,7 @@ __metadata:
   dependencies:
     "@lerna-lite/cli": "npm:^4.11.2"
     "@lerna-lite/publish": "npm:^4.11.2"
-    "@mdn/browser-compat-data": "npm:^8.1.10"
+    "@mdn/browser-compat-data": "npm:^8.1.11"
     "@parcel/packager-raw-url": "npm:2.16.4"
     "@parcel/transformer-jsonld": "npm:2.16.4"
     "@types/jest": "npm:^30.0.0"
@@ -4108,10 +4108,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@mdn/browser-compat-data@npm:^8.1.10":
-  version: 8.1.10
-  resolution: "@mdn/browser-compat-data@npm:8.1.10"
-  checksum: 10c0/35dd04059858ba25b50c9593e6ee92d935dbf6d0b5eafb2bcc6cade13fe446e23aa89a5ce13013c90c8c40a8834294fca5911558397e8a91641ea5dedf12e2fa
+"@mdn/browser-compat-data@npm:^8.1.11":
+  version: 8.1.11
+  resolution: "@mdn/browser-compat-data@npm:8.1.11"
+  checksum: 10c0/36d4e71dea03ad9f390218372591b9701a47ab6d49b114b7922a59f8bfe921d96427c17b879a963bd501fab2196a55b0dacae3655c1fd54bfc526d78ae876b53
   languageName: node
   linkType: hard
 
