@@ -16,6 +16,7 @@ export type TemplateSyntaxParserConfig = {
 export type TemplateSyntax = {
   open: Range;
   close: Range;
+  isComment?: boolean;
 };
 
 export type OpenSyntax = {
