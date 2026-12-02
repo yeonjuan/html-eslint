@@ -83,6 +83,11 @@ module.exports = {
               if (node.attributes.some((attr) => hasTemplate(attr.key))) {
                 return null;
               }
+              if (typeAttr) {
+                // `<button type>`: give the existing attribute a value
+                // instead of adding a second type attribute.
+                return fixer.insertTextAfter(typeAttr.key, '="submit"');
+              }
               return fixer.insertTextAfter(node.openStart, ' type="submit"');
             },
           });
