@@ -8,6 +8,7 @@
 const { RULE_CATEGORY } = require("../constants");
 const { createVisitors } = require("./utils/visitors");
 const { getRuleUrl } = require("./utils/rule");
+const { hasTemplate } = require("./utils/node");
 
 const MESSAGE_IDS = {
   MISSING_ALT: "missingAlt",
@@ -73,6 +74,11 @@ module.exports = {
                   {
                     messageId: MESSAGE_IDS.INSERT_ALT,
                     fix(fixer) {
+                      if (
+                        node.attributes.some((attr) => hasTemplate(attr.key))
+                      ) {
+                        return null;
+                      }
                       return fixer.insertTextBefore(node.openEnd, ' alt=""');
                     },
                   },
