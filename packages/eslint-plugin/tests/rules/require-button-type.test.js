@@ -60,6 +60,28 @@ ruleTester.run("require-button-type", rule, {
       output: `<button type="submit" id="foo">Missing type</button>`,
     },
     {
+      code: `<button type>Empty type</button>`,
+      errors: [
+        {
+          messageId: "missing",
+          line: 1,
+          column: 1,
+        },
+      ],
+      output: `<button type="submit">Empty type</button>`,
+    },
+    {
+      code: `<button id="foo" TYPE class="bar">Empty type</button>`,
+      errors: [
+        {
+          messageId: "missing",
+          line: 1,
+          column: 1,
+        },
+      ],
+      output: `<button id="foo" TYPE="submit" class="bar">Empty type</button>`,
+    },
+    {
       code: `<button type="invalid">Invalid type</button>`,
       errors: [
         {
