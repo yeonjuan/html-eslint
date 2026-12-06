@@ -5,6 +5,7 @@
  *   Tag
  * } from "@html-eslint/types"
  * @import {RuleModule} from "../types"
+ * @typedef {{ targets: Set<string>; hasTemplateTarget: boolean }} LabelForTargets
  */
 
 const { RULE_CATEGORY } = require("../constants");
@@ -14,6 +15,7 @@ const {
   isTag,
   getNameOf,
   hasNonWhitespaceValue,
+  hasTemplate,
 } = require("./utils/node");
 const { getRuleUrl } = require("./utils/rule");
 
@@ -27,9 +29,14 @@ const LABEL_ATTRIBUTES = new Set(["aria-labelledby", "aria-label"]);
 
 const SELF_LABELING_INPUT_TYPES = new Set(["button", "reset", "submit"]);
 
-/** @param {Document} root */
+/**
+ * @param {Document} root
+ * @returns {LabelForTargets}
+ */
 function collectLabelForTargets(root) {
+  /** @type {Set<string>} */
   const targets = new Set();
+  let hasTemplateTarget = false;
 
   /** @param {AnyNode} node */
   function walk(node) {
@@ -38,10 +45,12 @@ function collectLabelForTargets(root) {
     }
     if (isTag(node) && getNameOf(node) === "label") {
       for (const attr of node.attributes) {
-        if (
-          attr.key.value.toLowerCase() === "for" &&
-          attr.value?.value?.trim()
-        ) {
+        if (attr.key.value.toLowerCase() !== "for") {
+          continue;
+        }
+        if (attr.value && hasTemplate(attr.value)) {
+          hasTemplateTarget = true;
+        } else if (attr.value?.value?.trim()) {
           targets.add(attr.value.value);
         }
       }
@@ -58,7 +67,7 @@ function collectLabelForTargets(root) {
   }
 
   walk(root);
-  return targets;
+  return { targets, hasTemplateTarget };
 }
 
 /** @type {RuleModule<[]>} */
@@ -80,7 +89,7 @@ module.exports = {
     },
   },
   create(context) {
-    /** @type {Set<string>[]} */
+    /** @type {LabelForTargets[]} */
     const stack = [];
     return createVisitors(context, {
       Document(node) {
@@ -90,14 +99,16 @@ module.exports = {
         stack.pop();
       },
       Tag(node) {
-        const labelForTargets = stack[stack.length - 1] ?? new Set();
+        const { targets: labelForTargets, hasTemplateTarget } = stack[
+          stack.length - 1
+        ] ?? { targets: new Set(), hasTemplateTarget: false };
         const tagName = getNameOf(node);
         if (!INPUT_TAGS.has(tagName)) {
           return;
         }
 
-        /** @type {string | undefined} */
-        let idValue;
+        /** @type {Tag["attributes"][number] | undefined} */
+        let idAttr;
         /** @type {string | undefined} */
         let typeValue;
         /** @type {Tag["attributes"][number] | undefined} */
@@ -116,7 +127,7 @@ module.exports = {
 
           switch (key) {
             case "id":
-              idValue = attr.value?.value;
+              idAttr = attr;
               break;
             case "type":
               typeValue = attr.value?.value?.toLowerCase();
@@ -163,7 +174,13 @@ module.exports = {
           return;
         }
 
-        if (idValue && labelForTargets.has(idValue)) {
+        if (idAttr?.value && hasTemplate(idAttr.value)) {
+          return;
+        }
+
+        const idValue = idAttr?.value?.value;
+
+        if (idValue && (hasTemplateTarget || labelForTargets.has(idValue))) {
           return;
         }
 
