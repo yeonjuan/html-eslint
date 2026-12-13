@@ -13,6 +13,9 @@ ruleTester.run("no-target-blank", rule, {
       code: `<a target='_blank' rel='noreferrer noopener' href='http://www.foo.com'></a>`,
     },
     {
+      code: `<a target='_blank' rel='NoReferrer' href='http://www.foo.com'></a>`,
+    },
+    {
       code: `<a target='_blank' href='/foo'></a>`,
     },
     {
@@ -22,6 +25,14 @@ ruleTester.run("no-target-blank", rule, {
   invalid: [
     {
       code: `<a target='_blank' href='http://www.foo.com'></a>`,
+      errors: [
+        {
+          message: 'Missing `rel="noreferrer"` attribute in a tag.',
+        },
+      ],
+    },
+    {
+      code: `<a target='_BLANK' href='http://www.foo.com'></a>`,
       errors: [
         {
           message: 'Missing `rel="noreferrer"` attribute in a tag.',

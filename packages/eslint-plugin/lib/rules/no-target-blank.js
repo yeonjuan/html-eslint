@@ -45,7 +45,7 @@ module.exports = {
         }
 
         const target = findAttr(node, "target");
-        if (target?.value?.value === "_blank") {
+        if (target?.value?.value.toLowerCase() === "_blank") {
           const href = findAttr(node, "href");
           if (href?.value && isExternalLink(href.value.value)) {
             const rel = findAttr(node, "rel");
@@ -53,7 +53,7 @@ module.exports = {
               return;
             }
 
-            if (!rel?.value?.value.includes("noreferrer")) {
+            if (!rel?.value?.value.toLowerCase().includes("noreferrer")) {
               context.report({
                 node: target,
                 messageId: MESSAGE_IDS.MISSING,
