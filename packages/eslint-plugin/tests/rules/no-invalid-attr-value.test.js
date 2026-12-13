@@ -210,6 +210,12 @@ ruleTester.run("no-invalid-attr-value", rule, {
       code: '<Input Type="custom-type" />',
       options: [{ allow: [{ tag: "INPUT", attr: "TYPE" }] }],
     },
+    // attribute names are case-insensitive
+    { code: '<input CHECKED="checked" />' },
+    { code: '<input Checked="Checked" />' },
+    { code: '<details OPEN="open"></details>' },
+    { code: '<select MULTIPLE="multiple"></select>' },
+    { code: '<div DIR="rtl">Text</div>' },
   ],
   invalid: [
     {
@@ -402,6 +408,23 @@ ruleTester.run("no-invalid-attr-value", rule, {
       code: '<button type="invalid">Click</button>',
       options: [{ allow: [{ tag: "button", attr: "name" }] }],
       errors: [{ messageId: "invalid" }],
+    },
+    // attribute names are case-insensitive
+    {
+      code: '<input CHECKED="yes" />',
+      errors: [{ messageId: "invalid", line: 1, column: 17 }],
+    },
+    {
+      code: '<div DIR="sideways">Text</div>',
+      errors: [{ messageId: "invalid", line: 1, column: 11 }],
+    },
+    {
+      code: '<div TabIndex="x">Text</div>',
+      errors: [{ messageId: "invalid", line: 1, column: 16 }],
+    },
+    {
+      code: '<div HIDDEN="nope">Text</div>',
+      errors: [{ messageId: "invalid", line: 1, column: 14 }],
     },
   ],
 });

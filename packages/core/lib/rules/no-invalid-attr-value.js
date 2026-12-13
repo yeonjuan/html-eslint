@@ -92,7 +92,7 @@ export function noInvalidAttrValue(options) {
         if (!attrKeyValue || attrValueValue === null) {
           continue;
         }
-        const validator = spec.attributes.get(attrKeyValue);
+        const validator = spec.attributes.get(attrKeyValue.toLowerCase());
         if (validator) {
           const validateResult = validator.validateValue(attrValueValue);
           if (!validateResult.valid) {
