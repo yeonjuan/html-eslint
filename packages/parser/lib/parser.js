@@ -18,16 +18,42 @@ const {
 } = require("./branch-annotation");
 
 /**
+ * @param {number} charCode
+ * @returns {boolean}
+ */
+function isLineBreak(charCode) {
+  return (
+    charCode === 10 ||
+    charCode === 13 ||
+    charCode === 0x2028 ||
+    charCode === 0x2029
+  );
+}
+
+/**
+ * Matches es-html-parser's own line/column counting (see es-html-parser's
+ * getLineInfo), so locations computed here stay consistent with the rest of the
+ * AST: "\r\n" counts as a single line break, and a bare carriage return, line
+ * separator, or paragraph separator are also treated as breaks.
+ *
  * @param {string} code
  * @param {number} index
  * @returns {{ line: number; column: number }}
  */
 function getPosition(code, index) {
-  const lines = code.slice(0, index).split("\n");
-  return {
-    line: lines.length,
-    column: lines[lines.length - 1].length,
-  };
+  let line = 1;
+  let lineStart = 0;
+  for (let i = 0; i < index; i++) {
+    const charCode = code.charCodeAt(i);
+    if (isLineBreak(charCode)) {
+      if (charCode === 13 && code.charCodeAt(i + 1) === 10) {
+        i++;
+      }
+      line++;
+      lineStart = i + 1;
+    }
+  }
+  return { line, column: index - lineStart };
 }
 
 /**
