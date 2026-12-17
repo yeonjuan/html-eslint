@@ -44,6 +44,18 @@ ruleTester.run("require-lang", rule, {
     },
     {
       code: `
+<html lang>
+</html>
+`,
+
+      errors: [
+        {
+          messageId: "empty",
+        },
+      ],
+    },
+    {
+      code: `
 <html lang="  ">
 </html>
 `,

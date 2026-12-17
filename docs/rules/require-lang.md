@@ -36,6 +36,10 @@ Examples of **incorrect** code for this rule:
 <html lang="">
   ...
 </html>
+
+<html lang>
+  ...
+</html>
 ```
 
 Examples of **correct** code for this rule:
