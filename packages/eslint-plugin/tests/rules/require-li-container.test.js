@@ -26,6 +26,15 @@ ruleTester.run("require-li-container", rule, {
 </menu>
 `,
     },
+    {
+      // regression https://github.com/yeonjuan/html-eslint/issues/732
+      // <li> inside textarea/title is raw text, not an element
+      code: `<textarea><ul><li>item</li></ul></textarea>`,
+    },
+    {
+      // regression https://github.com/yeonjuan/html-eslint/issues/732
+      code: `<title>foo <li> bar</title>`,
+    },
   ],
   invalid: [
     {

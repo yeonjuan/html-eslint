@@ -25,6 +25,24 @@ name: value
     });
   });
 
+  describe("regression https://github.com/yeonjuan/html-eslint/issues/732", () => {
+    it.each(["textarea", "title"])(
+      "parses <%s> content as a text node, not child elements",
+      (tag) => {
+        const code = `<${tag}><ul><li>item</li></ul></${tag}>`;
+        const result = parseForESLint(code);
+
+        const document = result.ast.body[0];
+        const tagNode = document.children[0];
+
+        expect(tagNode.type).toBe("Tag");
+        expect(tagNode.name).toBe(tag);
+        expect(tagNode.children).toHaveLength(1);
+        expect(tagNode.children[0].type).toBe("Text");
+      }
+    );
+  });
+
   describe("template comment line/column counting", () => {
     const LINE_SEPARATOR = String.fromCharCode(0x2028);
     const PARAGRAPH_SEPARATOR = String.fromCharCode(0x2029);

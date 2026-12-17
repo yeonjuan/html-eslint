@@ -16,6 +16,15 @@ ruleTester.run("no-obsolete-tags", rule, {
 </html>
 `,
     },
+    {
+      // regression https://github.com/yeonjuan/html-eslint/issues/732
+      // obsolete tag names inside textarea/title are raw text, not elements
+      code: `<title>Use <center> and <li></title>`,
+    },
+    {
+      // regression https://github.com/yeonjuan/html-eslint/issues/732
+      code: `<textarea><center></center></textarea>`,
+    },
   ],
   invalid: [
     ...OBSOLETE_TAGS.filter((tag) => tag !== "frame").map((tag) => ({

@@ -38,6 +38,15 @@ ruleTester.run("no-nested-interactive", rule, {
 </details>
       `,
     },
+    {
+      // regression https://github.com/yeonjuan/html-eslint/issues/732
+      // interactive elements inside textarea are raw text, not nested elements
+      code: `<textarea><button>b</button></textarea>`,
+    },
+    {
+      // regression https://github.com/yeonjuan/html-eslint/issues/732
+      code: `<textarea name="snippet"><ul><li>item</li></ul><button>b</button></textarea>`,
+    },
   ],
   invalid: [
     {
