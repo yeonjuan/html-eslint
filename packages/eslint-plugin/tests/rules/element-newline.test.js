@@ -216,6 +216,18 @@ Bar
       },
     },
     {
+      // regression https://github.com/yeonjuan/html-eslint/issues/732
+      // <a> inside <title> is raw text, element-newline should not apply
+      code: "<title><a>{{main}}{{sub}}</a></title>",
+      languageOptions: {
+        parserOptions: {
+          templateEngineSyntax: {
+            "{{": "}}",
+          },
+        },
+      },
+    },
+    {
       code: "<title>name:{{title}}</title>",
       languageOptions: {
         parserOptions: {
@@ -698,27 +710,6 @@ aaa<strong>bbb</strong><a>ccc</a>
       options: [
         {
           inline: [`$inline`],
-        },
-      ],
-    },
-    {
-      code: "<title><a>{{main}}{{sub}}</a></title>",
-      languageOptions: {
-        parserOptions: {
-          templateEngineSyntax: {
-            "{{": "}}",
-          },
-        },
-      },
-      output: `<title>
-<a>{{main}}{{sub}}</a>
-</title>`,
-      errors: [
-        {
-          message: "There should be a linebreak after <title>.",
-        },
-        {
-          message: "There should be a linebreak after </a>.",
         },
       ],
     },
