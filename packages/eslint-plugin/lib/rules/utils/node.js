@@ -307,6 +307,31 @@ function getNameOf(node) {
   return node.name.toLowerCase();
 }
 
+const PREFORMATTED_TAGS = ["pre", "xmp", "textarea"];
+
+/**
+ * Returns the content ranges of elements that keep their whitespace as is
+ * (`<pre>`, `<xmp>`, `<textarea>`), so whitespace fixes can skip them.
+ *
+ * @param {{ children?: BaseNode[] }} node
+ * @returns {AST.Range[]}
+ */
+function getPreformattedRanges(node) {
+  /** @type {AST.Range[]} */
+  const ranges = [];
+  for (const child of node.children || []) {
+    if (!isTag(child)) {
+      continue;
+    }
+    if (child.close && PREFORMATTED_TAGS.includes(child.name.toLowerCase())) {
+      ranges.push([child.openEnd.range[1], child.close.range[0]]);
+    } else {
+      ranges.push(...getPreformattedRanges(child));
+    }
+  }
+  return ranges;
+}
+
 module.exports = {
   findAttr,
   isAttributesEmpty,
@@ -328,4 +353,5 @@ module.exports = {
   hasAttr,
   hasNonWhitespaceValue,
   getNameOf,
+  getPreformattedRanges,
 };

@@ -3,6 +3,7 @@
  *   CommentContent,
  *   Text
  * } from "@html-eslint/types"
+ * @import {AST} from "eslint"
  * @import {RuleModule} from "../types"
  * @typedef {Object} Option
  * @property {number} Option.max
@@ -19,6 +20,7 @@ const {
   codeToLines,
   isRangesOverlap,
   getTemplateTokens,
+  getPreformattedRanges,
 } = require("./utils/node");
 const { getRuleUrl } = require("./utils/rule");
 
@@ -65,8 +67,9 @@ module.exports = {
      * @param {string[]} lines
      * @param {number} lineOffset
      * @param {(CommentContent | Text)["parts"][number][]} tokens
+     * @param {AST.Range[]} preformattedRanges
      */
-    function check(lines, lineOffset, tokens) {
+    function check(lines, lineOffset, tokens, preformattedRanges) {
       /** @type {number[]} */
       const nonEmptyLineNumbers = [];
 
@@ -89,7 +92,12 @@ module.exports = {
               column: 0,
             });
             if (
-              tokens.some((token) => isRangesOverlap(token.range, [start, end]))
+              tokens.some((token) =>
+                isRangesOverlap(token.range, [start, end])
+              ) ||
+              preformattedRanges.some((range) =>
+                isRangesOverlap(range, [start, end])
+              )
             ) {
               return;
             }
@@ -112,12 +120,12 @@ module.exports = {
       });
     }
     return {
-      "Document:exit"() {
-        check(sourceCode.lines, 1, []);
+      "Document:exit"(node) {
+        check(sourceCode.lines, 1, [], getPreformattedRanges(node));
       },
       TaggedTemplateExpression(node) {
         if (shouldCheckTaggedTemplateExpression(node, context)) {
-          const { html, tokens } = parseTemplateLiteral(
+          const { ast, html, tokens } = parseTemplateLiteral(
             node.quasi,
             getSourceCode(context)
           );
@@ -126,13 +134,14 @@ module.exports = {
             lines,
             // @ts-ignore
             node.quasi.loc.start.line,
-            getTemplateTokens(tokens)
+            getTemplateTokens(tokens),
+            getPreformattedRanges(ast)
           );
         }
       },
       TemplateLiteral(node) {
         if (shouldCheckTemplateLiteral(node, context)) {
-          const { html, tokens } = parseTemplateLiteral(
+          const { ast, html, tokens } = parseTemplateLiteral(
             node,
             getSourceCode(context)
           );
@@ -141,7 +150,8 @@ module.exports = {
             lines,
             // @ts-ignore
             node.loc.start.line,
-            getTemplateTokens(tokens)
+            getTemplateTokens(tokens),
+            getPreformattedRanges(ast)
           );
         }
       },
