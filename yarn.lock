@@ -2686,7 +2686,7 @@ __metadata:
     eslint-scope: "npm:^9.1.1"
     jest: "npm:^30.5.2"
     svelte: "npm:^5.53.1"
-    svelte-eslint-parser: "npm:^1.5.1"
+    svelte-eslint-parser: "npm:^1.13.0"
     tsup: "npm:^8.5.1"
     typescript: "npm:^5.9.3"
   peerDependencies:
@@ -17405,9 +17405,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"svelte-eslint-parser@npm:^1.5.1":
-  version: 1.5.1
-  resolution: "svelte-eslint-parser@npm:1.5.1"
+"svelte-eslint-parser@npm:^1.13.0":
+  version: 1.13.0
+  resolution: "svelte-eslint-parser@npm:1.13.0"
   dependencies:
     eslint-scope: "npm:^8.2.0"
     eslint-visitor-keys: "npm:^4.0.0"
@@ -17421,7 +17421,7 @@ __metadata:
   peerDependenciesMeta:
     svelte:
       optional: true
-  checksum: 10c0/aa070c01307cf7b2048422e7fef71bec7d6444ceef4ea2c75bac9daf96cec109da6e1f8ba992775398677b99213c9c66395d2b8267b58dce2a347c79e716fc5c
+  checksum: 10c0/4c854233b27d2bca43697914c75d76896b8669b1c134e4b1963ee6208db54ffd006f0bd0f0ba921731ce2b3f63a3d1aa84cdafa34eb5cf78e8dbecbcc4de30af
   languageName: node
   linkType: hard
 

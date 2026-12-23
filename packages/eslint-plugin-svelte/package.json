@@ -68,7 +68,7 @@
     "eslint-scope": "^9.1.1",
     "jest": "^30.5.2",
     "svelte": "^5.53.1",
-    "svelte-eslint-parser": "^1.5.1",
+    "svelte-eslint-parser": "^1.13.0",
     "tsup": "^8.5.1",
     "typescript": "^5.9.3"
   },
