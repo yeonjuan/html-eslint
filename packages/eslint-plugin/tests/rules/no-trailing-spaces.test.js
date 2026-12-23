@@ -18,8 +18,32 @@ ruleTester.run("no-tailing-spaces", rule, {
     {
       code: "<div>\n  text\n  </div>\n",
     },
+    {
+      code: "<pre>\nline one  \nline two\n</pre>\n",
+    },
+    {
+      code: "<textarea>\nline one  \nline two\n</textarea>\n",
+    },
+    {
+      code: "<xmp>\nline one  \nline two\n</xmp>\n",
+    },
+    {
+      code: "<div>\n<PRE>  \n<code>line one  \n</code>\n</PRE>\n</div>\n",
+    },
   ],
   invalid: [
+    {
+      code: "<pre>\nline one  \n</pre>  \n",
+      output: "<pre>\nline one  \n</pre>\n",
+      errors: [
+        {
+          messageId: "trailingSpace",
+          line: 3,
+          column: 7,
+          endColumn: 9,
+        },
+      ],
+    },
     {
       code: "<div></div>  ",
       output: "<div></div>",
@@ -103,8 +127,26 @@ html\`<div>
 /* html */\`<div>
 </div>\``,
     },
+    {
+      code: "html`<pre>\nline one  \nline two</pre>`",
+    },
+    {
+      code: "html`<textarea>\nline one  \nline two</textarea>`",
+    },
   ],
   invalid: [
+    {
+      code: "html`<pre>\nline one  \n</pre>  \n<div></div>`",
+      output: "html`<pre>\nline one  \n</pre>\n<div></div>`",
+      errors: [
+        {
+          messageId: "trailingSpace",
+          line: 3,
+          column: 7,
+          endColumn: 9,
+        },
+      ],
+    },
     {
       code: `  
 html\`<div>  

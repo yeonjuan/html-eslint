@@ -30,8 +30,28 @@ ruleTester.run("no-multiple-empty-lines", rule, {
     {
       code: `<div id="foo"></div>\n\n\n<div id="bar"></div>`,
     },
+    {
+      code: `<pre>\nline one\n\n\n\nline two\n</pre>`,
+      options: [{ max: 1 }],
+    },
+    {
+      code: `<textarea>\nline one\n\n\n\nline two\n</textarea>`,
+      options: [{ max: 1 }],
+    },
   ],
   invalid: [
+    {
+      code: `<pre>\nline one\n\n\nline two\n</pre>\n\n\n<div></div>`,
+      output: `<pre>\nline one\n\n\nline two\n</pre>\n\n<div></div>`,
+      options: [{ max: 1 }],
+      errors: [
+        {
+          message: "More than 1 blank lines not allowed.",
+          line: 6,
+          column: 1,
+        },
+      ],
+    },
     {
       code: `<div id="foo"></div>\n\n\n\n<div id="bar"></div>`,
       output: `<div id="foo"></div>\n\n\n<div id="bar"></div>`,
@@ -129,6 +149,10 @@ html\`
 </body>
 \`
 `,
+    },
+    {
+      code: "html`<pre>\nline one\n\n\n\nline two</pre>`",
+      options: [{ max: 1 }],
     },
   ],
   invalid: [

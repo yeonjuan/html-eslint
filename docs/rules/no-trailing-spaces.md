@@ -19,6 +19,8 @@ module.exports = {
 
 ## Rule Details
 
+Trailing spaces inside `<pre>`, `<xmp>` and `<textarea>` are not checked, because they are part of the content.
+
 Examples of **incorrect** code for this rule:
 
 ```html,incorrect
