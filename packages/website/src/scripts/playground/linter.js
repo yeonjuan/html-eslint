@@ -160,7 +160,7 @@ export class Linter {
         messages,
         output
       };
-    } catch (error) {
+    } catch(error) {
       console.error(error);
       return {
         messages: [],

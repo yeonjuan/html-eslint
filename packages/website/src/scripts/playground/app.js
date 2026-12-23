@@ -85,7 +85,7 @@ class App {
       this.model.setRules(rules);
       this.model.setParserOptions(parserOptions);
       this.model.lint();
-    } catch (e) {
+    } catch(e) {
       this.view.renderErrors([
         {
           line: 0,

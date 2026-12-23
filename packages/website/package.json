@@ -25,7 +25,7 @@
   },
   "devDependencies": {
     "@parcel/transformer-sass": "2.16.4",
-    "@stylistic/eslint-plugin": "^3.0.0",
+    "@stylistic/eslint-plugin": "^6.1.1",
     "@types/codemirror": "^5.60.5",
     "@types/eslint": "^9.6.1",
     "@types/node": "25.2.3",

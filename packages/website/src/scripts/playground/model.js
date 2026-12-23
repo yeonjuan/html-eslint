@@ -242,7 +242,7 @@ export class Model {
       if (hasRule) {
         this.setRules(parsed.config.rules);
       } 
-    } catch (error) {
+    } catch(error) {
       this.setLanguage("html");
     }
   }
