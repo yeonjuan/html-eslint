@@ -1,6 +1,7 @@
 /**
  * @import {
  *   AttributeAdapter,
+ *   ContentText,
  *   ElementAdapter
  * } from "@html-eslint/core"
  * @import {
@@ -15,6 +16,7 @@
 
 import { AST_NODE_TYPES } from "../../constants/node-types";
 import { createAttributeAdapter } from "../attribute/factory";
+import { getRenderedNodes, getRenderedParent } from "../../rules/utils/content";
 
 /**
  * Recursively builds the string representation of a SvelteMemberExpressionName.
@@ -98,5 +100,22 @@ export class SvelteElementElementAdapter {
       name: new SvelteElementElementAdapter(current).getElementName(),
       isCustomElement: false,
     };
+  }
+
+  getNode() {
+    return this.node;
+  }
+
+  /** @returns {ElementAdapter | null} */
+  getContentParent() {
+    const parent = getRenderedParent(this.node);
+    return parent && new SvelteElementElementAdapter(parent);
+  }
+
+  /** @returns {(ElementAdapter | ContentText | null)[]} */
+  getContentChildren() {
+    return getRenderedNodes(this.node).map((child) =>
+      child && "type" in child ? new SvelteElementElementAdapter(child) : child
+    );
   }
 }

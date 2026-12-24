@@ -2683,7 +2683,7 @@ __metadata:
   resolution: "@html-eslint/core@workspace:packages/core"
   dependencies:
     "@html-eslint/types": "npm:^0.70.0"
-    html-standard: "npm:^0.0.14"
+    html-standard: "npm:^0.0.15"
     tsup: "npm:^9.0.0"
   languageName: unknown
   linkType: soft
@@ -2757,7 +2757,7 @@ __metadata:
     es-html-parser: "npm:0.4.0"
     eslint: "npm:^9.39.5"
     espree: "npm:^10.3.0"
-    html-standard: "npm:^0.0.14"
+    html-standard: "npm:^0.0.15"
   peerDependencies:
     eslint: ">=8.0.0 || ^10.0.0-0"
   languageName: unknown
@@ -11700,13 +11700,13 @@ __metadata:
   languageName: node
   linkType: hard
 
-"html-standard@npm:^0.0.14":
-  version: 0.0.14
-  resolution: "html-standard@npm:0.0.14"
+"html-standard@npm:^0.0.15":
+  version: 0.0.15
+  resolution: "html-standard@npm:0.0.15"
   dependencies:
     vscode-css-languageservice: "npm:^6.3.9"
     vscode-languageserver-textdocument: "npm:^1.0.12"
-  checksum: 10c0/6f00a993a90811c7ec74fefd7d81d995693ddda65ac451e7fdbab6a4f33af757d6a78015273d174565d41685bc7663f5e16196bf6c263ed653c1ba16df7630f3
+  checksum: 10c0/45f4a8c3fb2294411a39a33b319c4886be66797152f5870c23c7d0a8f3b6e0affc3a92b5c93bd14e72152ae69b9cb26c2c185215091925854f6c0c2e6591d24d
   languageName: node
   linkType: hard
 

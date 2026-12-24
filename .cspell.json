@@ -90,6 +90,12 @@
     "Viewbox",
     "endmacro",
     "javascripts",
-    "shadowrootmode"
+    "shadowrootmode",
+    "dangerouslysetinnerhtml",
+    "htmlfor",
+    "innerhtml",
+    "innertext",
+    "itemprop",
+    "textcontent"
   ]
 }

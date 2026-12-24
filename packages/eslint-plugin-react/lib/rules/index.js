@@ -1,4 +1,5 @@
 const noInvalidAttrValue = require("./no-invalid-attr-value");
+const noInvalidContentModel = require("./no-invalid-content-model");
 const useBaseline = require("./use-baseline");
 const noIneffectiveAttrs = require("./no-ineffective-attrs");
 const noObsoleteTags = require("./no-obsolete-tags");
@@ -15,6 +16,7 @@ const idNamingConvention = require("./id-naming-convention");
 
 const rules = {
   "no-invalid-attr-value": noInvalidAttrValue,
+  "no-invalid-content-model": noInvalidContentModel,
   "use-baseline": useBaseline,
   "no-ineffective-attrs": noIneffectiveAttrs,
   "no-obsolete-tags": noObsoleteTags,

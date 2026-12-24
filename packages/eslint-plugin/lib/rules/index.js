@@ -62,6 +62,7 @@ const classSpacing = require("./class-spacing");
 const cssNoEmptyBlocks = require("./css-no-empty-blocks");
 const noRedundantRole = require("./no-redundant-role");
 const noInvalidAttrValue = require("./no-invalid-attr-value");
+const noInvalidContentModel = require("./no-invalid-content-model");
 const headOrder = require("./head-order");
 const svgRequireViewbox = require("./svg-require-viewbox");
 // import new rule here ↑
@@ -131,6 +132,7 @@ const rules = {
   "css-no-empty-blocks": cssNoEmptyBlocks,
   "no-redundant-role": noRedundantRole,
   "no-invalid-attr-value": noInvalidAttrValue,
+  "no-invalid-content-model": noInvalidContentModel,
   "head-order": headOrder,
   "require-details-summary": requireDetailsSummary,
   "svg-require-viewbox": svgRequireViewbox,
