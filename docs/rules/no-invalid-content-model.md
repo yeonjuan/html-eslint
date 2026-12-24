@@ -31,7 +31,7 @@ It reports:
 
 What can't be determined statically is not reported:
 
-- Template syntax such as `{{ content }}` or `{% if %}`, and expressions in template literals.
+- Template syntax of a configured template engine, and expressions in template literals.
 - `<slot>`, since its content is provided from outside.
 - Elements whose end tag is omitted (e.g. `<li>a<li>b`), since the parser doesn't know where they end.
 - Restrictions of elements outside of the file, for partials.

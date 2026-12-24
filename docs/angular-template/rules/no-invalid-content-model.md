@@ -44,7 +44,7 @@ It reports:
 
 What can't be determined statically is not reported:
 
-- `{{ expression }}`, `<ng-content>`, `<ng-template>` and `[innerHTML]`.
+- Interpolation, `<ng-content>`, `<ng-template>` and `[innerHTML]`.
 - Components and custom elements, both as a child and as a parent.
 - Restrictions of elements outside of the template.
 
@@ -61,7 +61,7 @@ Examples of **incorrect** code for this rule:
 
 <ul>
   @for (item of items; track item.id) {
-    <div>{{ item.label }}</div>
+    <div>Item</div>
   }
 </ul>
 ```
