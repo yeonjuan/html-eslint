@@ -153,6 +153,16 @@ ruleTester.run("sort-attrs", rule, {
   ],
   invalid: [
     {
+      code: '<img src=a.png alt="foo"/>',
+      output: '<img alt="foo" src=a.png />',
+      errors: [{ messageId: "unsorted", line: 1, column: 6 }],
+    },
+    {
+      code: "<input type=checkbox id=foo />",
+      output: "<input id=foo type=checkbox />",
+      errors: [{ messageId: "unsorted", line: 1, column: 8 }],
+    },
+    {
       code: "<script src='https://scripts.js' type='module'></script>",
       output: "<script type='module' src='https://scripts.js'></script>",
       errors: [{ messageId: "unsorted" }],
@@ -658,6 +668,11 @@ templateRuleTester.run("[template] sort-attrs", rule, {
         },
       ],
       errors: [{ messageId: "unsorted" }],
+    },
+    {
+      code: 'html`<input .value=${foo} .name="foo"/>`',
+      output: 'html`<input .name="foo" .value=${foo} />`',
+      errors: [{ messageId: "unsorted", line: 1, column: 13 }],
     },
   ],
 });
