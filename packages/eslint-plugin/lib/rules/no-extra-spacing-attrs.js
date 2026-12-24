@@ -280,14 +280,18 @@ module.exports = {
           return;
         }
 
-        if (spacesBetween > 0) {
+        // without the space, the slash in `<img src=a.png />` is part of the value
+        const allowedSpaces =
+          isSelfClosing && lastAttr?.value && !lastAttr.endWrapper ? 1 : 0;
+
+        if (spacesBetween > allowedSpaces) {
           if (node.attributes.length > 0) {
             context.report({
               loc: locBetween,
               messageId: MESSAGE_IDS.EXTRA_AFTER,
               fix(fixer) {
                 return fixer.removeRange([
-                  lastAttr.range[1],
+                  lastAttr.range[1] + allowedSpaces,
                   node.openEnd.range[0],
                 ]);
               },

@@ -71,6 +71,12 @@ ruleTester.run("no-extra-spacing-attrs", rule, {
     </html>
     `,
     },
+    {
+      code: "<img src=a.png />",
+    },
+    {
+      code: "<input type=checkbox checked/>",
+    },
     // https://github.com/yeonjuan/html-eslint/issues/137
     {
       code: "<a target=”_blank” a b c d e f></a>",
@@ -151,6 +157,39 @@ ruleTester.run("no-extra-spacing-attrs", rule, {
     },
   ],
   invalid: [
+    {
+      code: "<img src=a.png  />",
+      output: "<img src=a.png />",
+      errors: [
+        {
+          messageId: "unexpectedAfter",
+          line: 1,
+          column: 15,
+        },
+      ],
+    },
+    {
+      code: '<img src="a.png" />',
+      output: '<img src="a.png"/>',
+      errors: [
+        {
+          messageId: "unexpectedAfter",
+          line: 1,
+          column: 17,
+        },
+      ],
+    },
+    {
+      code: "<div id=a ></div>",
+      output: "<div id=a></div>",
+      errors: [
+        {
+          messageId: "unexpectedAfter",
+          line: 1,
+          column: 10,
+        },
+      ],
+    },
     {
       code: `
     <html>
@@ -568,8 +607,23 @@ ruleTester.run("no-extra-spacing-attrs", rule, {
 });
 
 templateRuleTester.run("[template] no-extra-spacing-attrs", rule, {
-  valid: [],
+  valid: [
+    {
+      code: "html`<input .value=${foo} />`",
+    },
+  ],
   invalid: [
+    {
+      code: "html`<input .value=${foo}  />`",
+      output: "html`<input .value=${foo} />`",
+      errors: [
+        {
+          messageId: "unexpectedAfter",
+          line: 1,
+          column: 26,
+        },
+      ],
+    },
     {
       code: "html`<div foo='foo'  bar='baz'> </div>`",
       output: "html`<div foo='foo' bar='baz'> </div>`",
