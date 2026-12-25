@@ -67,6 +67,12 @@ foo">
   ],
   invalid: [
     {
+      // regression https://github.com/yeonjuan/es-html-parser/pull/42
+      code: "<a href=/x/y title=T>link</a>",
+      output: '<a href="/x/y" title="T">link</a>',
+      errors: [{ messageId: "missing" }, { messageId: "missing" }],
+    },
+    {
       code: `<div id='foo'>`,
       output: `<div id="foo">`,
       errors: [

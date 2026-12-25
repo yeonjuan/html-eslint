@@ -2754,7 +2754,7 @@ __metadata:
     "@html-eslint/types": "npm:^0.70.0"
     "@rviscomi/capo.js": "npm:^2.1.0"
     "@types/estree": "npm:^1.0.6"
-    es-html-parser: "npm:0.4.0"
+    es-html-parser: "npm:0.4.1"
     eslint: "npm:^9.39.5"
     espree: "npm:^10.3.0"
     html-standard: "npm:^0.0.15"
@@ -2796,7 +2796,7 @@ __metadata:
     "@html-eslint/types": "npm:^0.70.0"
     "@types/css-tree": "npm:^2.3.11"
     css-tree: "npm:^3.1.0"
-    es-html-parser: "npm:0.4.0"
+    es-html-parser: "npm:0.4.1"
   languageName: unknown
   linkType: soft
 
@@ -2807,7 +2807,7 @@ __metadata:
     "@html-eslint/types": "npm:^0.70.0"
     "@types/espree": "npm:^10.1.0"
     "@types/estree": "npm:^0.0.47"
-    es-html-parser: "npm:0.4.0"
+    es-html-parser: "npm:0.4.1"
     eslint: "npm:^9.39.5"
     espree: "npm:^10.3.0"
     globals: "npm:^15.12.0"
@@ -2829,7 +2829,7 @@ __metadata:
   dependencies:
     "@types/css-tree": "npm:^2.3.11"
     "@types/estree": "npm:^1.0.6"
-    es-html-parser: "npm:0.4.0"
+    es-html-parser: "npm:0.4.1"
   languageName: unknown
   linkType: soft
 
@@ -9902,10 +9902,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"es-html-parser@npm:0.4.0":
-  version: 0.4.0
-  resolution: "es-html-parser@npm:0.4.0"
-  checksum: 10c0/5a6901e10f81c54d664506386175235a8807c2eef1d236d1e8d5d840a22f4cc5f9c1a63a519419a10cd63f250515de482316c68503741aaaff04d258c5807022
+"es-html-parser@npm:0.4.1":
+  version: 0.4.1
+  resolution: "es-html-parser@npm:0.4.1"
+  checksum: 10c0/2002125a158db8eb4925eae14d0b5a8ba3013327af3ceebbc7d2b0f47bcf4931730e2f90a221b43a41bbec75db076cb3b545243f0b024c9bb3e252232158afe3
   languageName: node
   linkType: hard
 

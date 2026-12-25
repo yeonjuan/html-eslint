@@ -24,6 +24,15 @@ ruleTester.run("no-target-blank", rule, {
   ],
   invalid: [
     {
+      // regression https://github.com/yeonjuan/es-html-parser/pull/42
+      code: "<a href=https://foo.com/bar target=_blank>link</a>",
+      errors: [
+        {
+          message: 'Missing `rel="noreferrer"` attribute in a tag.',
+        },
+      ],
+    },
+    {
       code: `<a target='_blank' href='http://www.foo.com'></a>`,
       errors: [
         {
@@ -55,6 +64,15 @@ templateRuleTester.run("[template] no-target-blank", rule, {
     },
   ],
   invalid: [
+    {
+      // regression https://github.com/yeonjuan/es-html-parser/pull/42
+      code: "html`<a href=https://foo.com/bar target=_blank>link</a>`",
+      errors: [
+        {
+          message: 'Missing `rel="noreferrer"` attribute in a tag.',
+        },
+      ],
+    },
     {
       code: "html`<a target='_blank' href='http://www.foo.com'></a>`",
       errors: [
