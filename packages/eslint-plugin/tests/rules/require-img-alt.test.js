@@ -60,6 +60,36 @@ ruleTester.run("require-img-alt", rule, {
   ],
   invalid: [
     {
+      // regression https://github.com/yeonjuan/es-html-parser/pull/41
+      code: `<!-- Header ---><img src="a.png">`,
+      errors: [
+        {
+          messageId: "missingAlt",
+          suggestions: [
+            {
+              messageId: "insertAlt",
+              output: `<!-- Header ---><img src="a.png" alt="">`,
+            },
+          ],
+        },
+      ],
+    },
+    {
+      // regression https://github.com/yeonjuan/es-html-parser/pull/44
+      code: `<title>a </ b</title><img src="a.png">`,
+      errors: [
+        {
+          messageId: "missingAlt",
+          suggestions: [
+            {
+              messageId: "insertAlt",
+              output: `<title>a </ b</title><img src="a.png" alt="">`,
+            },
+          ],
+        },
+      ],
+    },
+    {
       code: `
 <img src="./image.png"/>
 `,
