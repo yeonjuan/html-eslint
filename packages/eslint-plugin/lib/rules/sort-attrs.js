@@ -188,9 +188,13 @@ module.exports = {
      */
     function fix(fixer, unsorted, sorted) {
       const source = sourceCode.getText();
+      const end = unsorted[unsorted.length - 1].range[1];
+      const last = sorted[sorted.length - 1];
+      // without a space, the slash in `<img src=a.png/>` is part of the value
+      const needsSpace = source[end] === "/" && last.value && !last.endWrapper;
       return fixer.replaceTextRange(
-        [unsorted[0].range[0], unsorted[unsorted.length - 1].range[1]],
-        getSortedCode(source, unsorted, sorted)
+        [unsorted[0].range[0], end],
+        getSortedCode(source, unsorted, sorted) + (needsSpace ? " " : "")
       );
     }
 
