@@ -102,6 +102,14 @@ createRuleTester().run("no-invalid-content-model", rule, {
       code: `<label htmlFor="a"><input id="b" {...props} /></label>`,
     },
     {
+      // It may be a list box, which is allowed in <canvas>
+      code: `<canvas><select {...props}></select></canvas>`,
+    },
+    {
+      // It may be a drop-down box, which may have a <button>
+      code: `<select multiple {...props}><button></button></select>`,
+    },
+    {
       code: `<button><video controls={false} /></button>`,
     },
     {

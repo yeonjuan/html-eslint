@@ -35,6 +35,19 @@ export function hasContentAttribute(adapter) {
 }
 
 /**
+ * @param {ElementAdapter} adapter
+ * @param {string} name
+ * @returns {ElementAdapter | null}
+ */
+function findAncestor(adapter, name) {
+  let parent = adapter.getContentParent();
+  while (parent && parent.getElementName() !== name) {
+    parent = parent.getContentParent();
+  }
+  return parent;
+}
+
+/**
  * Returns the value of an attribute which can't be resolved statically, chosen
  * so that it doesn't cause an error.
  *
@@ -56,16 +69,13 @@ function assumeAttribute(adapter, key) {
   if (name === "time" && key === "datetime") {
     return "";
   }
+  // Only a list box is allowed in <canvas>
+  if (name === "select" && key === "multiple") {
+    return findAncestor(adapter, "canvas") ? "" : null;
+  }
   if (key === "id") {
-    for (
-      let parent = adapter.getContentParent();
-      parent;
-      parent = parent.getContentParent()
-    ) {
-      if (parent.getElementName() === "label") {
-        return getContentAttribute(parent, "for");
-      }
-    }
+    const label = findAncestor(adapter, "label");
+    return label && getContentAttribute(label, "for");
   }
   return null;
 }
