@@ -16,6 +16,26 @@ export interface ElementAdapter {
    * leniently.
    */
   getParentContainer(): { name: string; isCustomElement: boolean } | null;
+  /** The underlying AST node, to compare elements by identity. */
+  getNode(): object;
+  /**
+   * The element whose content this element is rendered in, or `null` when that
+   * can't be resolved statically. Unlike `getParentContainer()`, it doesn't
+   * look through anything which may render the element elsewhere or not at
+   * all.
+   */
+  getContentParent(): ElementAdapter | null;
+  /**
+   * The rendered children. `null` stands for any number of nodes which can't be
+   * resolved statically. When only some of the children are rendered, such as
+   * the branches of a condition, `null` precedes all of them.
+   */
+  getContentChildren(): Array<ElementAdapter | ContentText | null>;
+}
+
+export interface ContentText {
+  text: string;
+  loc: SourceLocation;
 }
 
 export interface AttributeAdapter {
@@ -64,6 +84,14 @@ export type NoInvalidAttrValueResult = Array<{
     attr: string;
     element: string;
     suggestion: string;
+  };
+}>;
+
+export type NoInvalidContentModelResult = Array<{
+  messageId: "invalid";
+  loc: SourceLocation;
+  data: {
+    reason: string;
   };
 }>;
 

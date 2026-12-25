@@ -7,6 +7,7 @@ import noObsoleteAttrs from "./no-obsolete-attrs.js";
 import noIneffectiveAttrs from "./no-ineffective-attrs.js";
 import noDuplicateClass from "./no-duplicate-class.js";
 import noInvalidAttrValue from "./no-invalid-attr-value.js";
+import noInvalidContentModel from "./no-invalid-content-model.js";
 import noRestrictedAttrs from "./no-restricted-attrs.js";
 import noRestrictedAttrValues from "./no-restricted-attr-values.js";
 import requireAttrs from "./require-attrs.js";
@@ -23,6 +24,7 @@ const rules = {
   "no-ineffective-attrs": noIneffectiveAttrs,
   "no-duplicate-class": noDuplicateClass,
   "no-invalid-attr-value": noInvalidAttrValue,
+  "no-invalid-content-model": noInvalidContentModel,
   "no-restricted-attrs": noRestrictedAttrs,
   "no-restricted-attr-values": noRestrictedAttrValues,
   "require-attrs": requireAttrs,

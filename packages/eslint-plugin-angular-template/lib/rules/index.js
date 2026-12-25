@@ -5,6 +5,7 @@ const noObsoleteTags = require("./no-obsolete-tags");
 const noIneffectiveAttrs = require("./no-ineffective-attrs");
 const noObsoleteAttrs = require("./no-obsolete-attrs");
 const noInvalidAttrValue = require("./no-invalid-attr-value");
+const noInvalidContentModel = require("./no-invalid-content-model");
 const noRestrictedAttrs = require("./no-restricted-attrs");
 const noRestrictedAttrValues = require("./no-restricted-attr-values");
 const requireAttrs = require("./require-attrs");
@@ -20,6 +21,7 @@ const rules = {
   "no-ineffective-attrs": noIneffectiveAttrs,
   "no-obsolete-attrs": noObsoleteAttrs,
   "no-invalid-attr-value": noInvalidAttrValue,
+  "no-invalid-content-model": noInvalidContentModel,
   "no-restricted-attrs": noRestrictedAttrs,
   "no-restricted-attr-values": noRestrictedAttrValues,
   "require-attrs": requireAttrs,

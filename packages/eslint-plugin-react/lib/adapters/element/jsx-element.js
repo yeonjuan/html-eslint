@@ -1,6 +1,7 @@
 /**
  * @import {
  *   AttributeAdapter,
+ *   ContentText,
  *   ElementAdapter
  * } from "@html-eslint/core"
  * @import {
@@ -15,6 +16,10 @@
 
 const { AST_NODE_TYPES } = require("../../constants/node-types");
 const { createAttributeAdapter } = require("../attribute/factory");
+const {
+  getRenderedNodes,
+  getRenderedParent,
+} = require("../../rules/utils/content");
 
 /**
  * Recursively builds the string representation of a JSXMemberExpression. For
@@ -106,6 +111,23 @@ class JSXElementElementAdapter {
       return { name: name.name, isCustomElement: false };
     }
     return { name: "", isCustomElement: true };
+  }
+
+  getNode() {
+    return this.node;
+  }
+
+  /** @returns {ElementAdapter | null} */
+  getContentParent() {
+    const parent = getRenderedParent(this.node);
+    return parent && new JSXElementElementAdapter(parent);
+  }
+
+  /** @returns {(ElementAdapter | ContentText | null)[]} */
+  getContentChildren() {
+    return getRenderedNodes(this.node).map((child) =>
+      child && "type" in child ? new JSXElementElementAdapter(child) : child
+    );
   }
 }
 

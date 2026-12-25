@@ -50,7 +50,7 @@
   ],
   "dependencies": {
     "@html-eslint/types": "^0.70.0",
-    "html-standard": "^0.0.14"
+    "html-standard": "^0.0.15"
   },
   "devDependencies": {
     "tsup": "^9.0.0"

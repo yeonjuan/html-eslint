@@ -15,9 +15,9 @@ export const languageHTML = {
       <head>
       </head>
       <body>
-        <div>
+        <ul>
           <li> foo </li>
-        </div>
+        </ul>
       </body>
     </html>
     `,

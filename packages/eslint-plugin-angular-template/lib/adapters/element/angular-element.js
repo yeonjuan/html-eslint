@@ -1,5 +1,8 @@
 /**
- * @import {ElementAdapter} from "@html-eslint/core"
+ * @import {
+ *   ContentText,
+ *   ElementAdapter
+ * } from "@html-eslint/core"
  * @import {
  *   Range,
  *   SourceLocation
@@ -9,6 +12,10 @@
 
 const { AST_NODE_TYPES } = require("../../constants/node-types");
 const { createAttributeAdapter } = require("../attribute/factory");
+const {
+  getRenderedNodes,
+  getRenderedParent,
+} = require("../../rules/utils/content");
 
 /** @implements {ElementAdapter} */
 class AngularElementElementAdapter {
@@ -84,6 +91,23 @@ class AngularElementElementAdapter {
       return { name: "", isCustomElement: true };
     }
     return { name: current.name, isCustomElement: false };
+  }
+
+  getNode() {
+    return this.node;
+  }
+
+  /** @returns {ElementAdapter | null} */
+  getContentParent() {
+    const parent = getRenderedParent(this.node);
+    return parent && new AngularElementElementAdapter(parent);
+  }
+
+  /** @returns {(ElementAdapter | ContentText | null)[]} */
+  getContentChildren() {
+    return getRenderedNodes(this.node).map((child) =>
+      child && "type" in child ? new AngularElementElementAdapter(child) : child
+    );
   }
 }
 
