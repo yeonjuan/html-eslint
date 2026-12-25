@@ -19,6 +19,14 @@ createRuleTester().run("no-invalid-content-model", rule, {
       code: `<details {...props} />`,
     },
     {
+      // Line breaks and comments are not passed as children
+      code: `<details {...props}>
+      </details>`,
+    },
+    {
+      code: `<details {...props}>{/* comment */}</details>`,
+    },
+    {
       code: `<details children={content} />`,
     },
     {
@@ -85,6 +93,13 @@ createRuleTester().run("no-invalid-content-model", rule, {
     },
     {
       code: `<button><input {...props} /></button>`,
+    },
+    {
+      // The spread may override the attributes before it
+      code: `<button><input type="text" {...props} /><video controls {...props} /></button>`,
+    },
+    {
+      code: `<label htmlFor="a"><input id="b" {...props} /></label>`,
     },
     {
       code: `<button><video controls={false} /></button>`,
@@ -185,6 +200,16 @@ createRuleTester().run("no-invalid-content-model", rule, {
     {
       code: `<button><video controls /></button>`,
       errors: [{ message: "<video> is not allowed inside <button>." }],
+    },
+    {
+      // The spread can't override the attributes after it
+      code: `<button><video {...props} controls /></button>`,
+      errors: [{ message: "<video> is not allowed inside <button>." }],
+    },
+    {
+      // A space is passed as children
+      code: `<details {...props}> </details>`,
+      errors: [{ message: "<details> is missing <summary>." }],
     },
     {
       code: `<label htmlFor="a"><input id="b" /></label>`,

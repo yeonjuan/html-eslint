@@ -164,6 +164,22 @@ function resolve(node) {
 }
 
 /**
+ * Whether JSX drops the node, so that it isn't passed as `children`: comments
+ * and whitespace which contains a line break.
+ *
+ * @param {any} node
+ */
+function isIgnoredChild(node) {
+  return (
+    (node.type === AST_NODE_TYPES.JSXExpressionContainer &&
+      node.expression.type === AST_NODE_TYPES.JSXEmptyExpression) ||
+    (node.type === AST_NODE_TYPES.JSXText &&
+      /^[ \t\r\n]*$/.test(node.value) &&
+      /[\r\n]/.test(node.value))
+  );
+}
+
+/**
  * Returns the rendered children of an element. `null` stands for unknown
  * content.
  *
@@ -173,7 +189,7 @@ function resolve(node) {
 function getRenderedNodes(node) {
   const { children, openingElement } = /** @type {any} */ (node);
   if (
-    children.length === 0 &&
+    children.every(isIgnoredChild) &&
     openingElement.attributes.some(
       (/** @type {any} */ { type }) =>
         type === AST_NODE_TYPES.JSXSpreadAttribute

@@ -56,6 +56,10 @@ createRuleTester().run("no-invalid-content-model", rule, {
       code: `<button><input {type} /><input {...props} /></button>`,
     },
     {
+      // The spread may override the attributes before it
+      code: `<button><input type="text" {...props} /></button>`,
+    },
+    {
       code: `<ul><!-- comment --></ul>`,
     },
   ],

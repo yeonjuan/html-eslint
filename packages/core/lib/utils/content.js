@@ -78,9 +78,10 @@ function assumeAttribute(adapter, key) {
  * @returns {string | null}
  */
 export function getContentAttribute(adapter, key) {
+  const attributes = adapter.getAttributes();
   let isUnknown = false;
 
-  for (const attribute of adapter.getAttributes()) {
+  for (const [index, attribute] of attributes.entries()) {
     const attributeKey = attribute.getKey();
     if (!attributeKey || attributeKey.hasExpression()) {
       isUnknown = isUnknown || !!attributeKey || attribute.isSpread();
@@ -88,6 +89,10 @@ export function getContentAttribute(adapter, key) {
     }
     if (normalizeKey(attributeKey.getValue()) !== key) {
       continue;
+    }
+    // A spread overrides the attributes before it.
+    if (attributes.slice(index + 1).some((attr) => attr.isSpread())) {
+      return assumeAttribute(adapter, key);
     }
     const value = attribute.getValue();
     if (value?.getBooleanValue() === false) {
