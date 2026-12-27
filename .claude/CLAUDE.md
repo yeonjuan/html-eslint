@@ -9,6 +9,7 @@ It supports multiple use cases, including:
 - React (JSX)
 - Angular template
 - Svelte
+- Vue
 
 ## Rules
 
@@ -46,6 +47,7 @@ It supports multiple use cases, including:
 - `@html-eslint/eslint-plugin` (packages/eslint-plugin): ESLint plugin providing linting rules for `.html` files.
 - `@html-eslint/eslint-plugin-react` (packages/eslint-plugin-react): ESLint plugin providing HTML linting rules for React JSX.
 - `@html-eslint/eslint-plugin-svelte` (packages/eslint-plugin-svelte): ESLint plugin providing HTML linting rules for Svelte components.
+- `@html-eslint/eslint-plugin-vue` (packages/eslint-plugin-vue): ESLint plugin providing HTML linting rules for Vue components.
 - `@html-eslint/eslint-plugin-angular-template` (packages/eslint-plugin-angular-template): ESLint plugin providing HTML linting rules for Angular templates.
 
 **core packages**
@@ -76,3 +78,4 @@ Each subdirectory maps to a specific plugin:
 - `docs/react/` — Rules and guides for `@html-eslint/eslint-plugin-react`
 - `docs/angular-template/` — Rules and guides for `@html-eslint/eslint-plugin-angular-template`
 - `docs/svelte/` — Rules and guides for `@html-eslint/eslint-plugin-svelte`
+- `docs/vue/` — Rules and guides for `@html-eslint/eslint-plugin-vue`
