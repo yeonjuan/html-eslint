@@ -16,8 +16,8 @@ const { traverse } = require("./traverser");
  * @param {TemplateHTMLVisitor} [visitor]
  */
 function parse(node, sourceCode, visitor) {
-  /** @type {string[]} */
-  const htmlParts = [];
+  // `value.raw` has CRLF normalized to LF, which would shift every range
+  const html = sourceCode.text.slice(node.range[0] + 1, node.range[1] - 1);
   const quasis = node.quasis;
   const rangeOffset = node.range[0] + 1;
   const lineOffset = node.loc.start.line - 1;
@@ -25,23 +25,16 @@ function parse(node, sourceCode, visitor) {
   /** @type {{ open: Range; close: Range }[]} */
   const templateInfos = [];
   quasis.forEach((element, index) => {
-    htmlParts.push(element.value.raw);
     if (expressions[index]) {
       const nextQuasisElement = quasis[index + 1];
-      const str = sourceCode.text.slice(
-        element.range[1] - "${".length,
-        nextQuasisElement.range[0] + "}".length
-      );
-      htmlParts.push(str);
       const start = element.range[1] - "${".length - rangeOffset;
-      const end = start + str.length;
+      const end = nextQuasisElement.range[0] + "}".length - rangeOffset;
       templateInfos.push({
         open: [start, start + "${".length],
         close: [end - "}".length, end],
       });
     }
   });
-  const html = htmlParts.join("");
   const { ast, tokens } = esHtmlParser.parse(html, {
     templateInfos: templateInfos,
     tokenAdapter: {
