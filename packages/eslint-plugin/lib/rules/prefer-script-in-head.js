@@ -19,7 +19,6 @@ const {
   hasTemplate,
   isScript,
   isTag,
-  isText,
 } = require("./utils/node");
 const { createVisitors } = require("./utils/visitors");
 const { getRuleUrl } = require("./utils/rule");
@@ -37,16 +36,6 @@ const IGNORED_CONTAINERS = new Set(["template", "noscript", "svg", "math"]);
 
 const JAVASCRIPT_TYPE_PATTERN =
   /^(?:(?:application|text)\/(?:x-)?(?:java|ecma)script)?$/u;
-
-// Template engine tags, which may render the script conditionally.
-const TEMPLATE_ENGINE_PATTERN = /\{\{|\{%|<%|<\?/u;
-
-/**
- * @typedef {Object} BodyScript
- * @property {ScriptTag} node
- * @property {boolean} afterTemplate - Whether a template expression comes
- *   before the script in the body
- */
 
 /**
  * @param {ScriptTag} node
@@ -99,7 +88,7 @@ module.exports = {
       url: getRuleUrl("prefer-script-in-head"),
     },
 
-    fixable: "code",
+    fixable: null,
     hasSuggestions: true,
     schema: [],
     messages: {
@@ -120,27 +109,17 @@ module.exports = {
      * Collect the scripts that are in the body, in document order.
      *
      * @param {Tag} body
-     * @returns {BodyScript[]}
+     * @returns {ScriptTag[]}
      */
     function collectScripts(body) {
-      /** @type {BodyScript[]} */
+      /** @type {ScriptTag[]} */
       const scripts = [];
-      let afterTemplate = false;
 
       /** @param {AnyNode[]} nodes */
       function visit(nodes) {
         for (const node of nodes) {
-          if (isText(node)) {
-            afterTemplate = afterTemplate || hasTemplate(node);
-          } else if (isScript(node)) {
-            scripts.push({
-              node,
-              afterTemplate:
-                afterTemplate ||
-                TEMPLATE_ENGINE_PATTERN.test(
-                  sourceText.slice(body.range[0], node.range[0])
-                ),
-            });
+          if (isScript(node)) {
+            scripts.push(node);
           } else if (isTag(node) && !IGNORED_CONTAINERS.has(getNameOf(node))) {
             visit(node.children);
           }
@@ -221,50 +200,49 @@ module.exports = {
 
     /**
      * @param {Tag | undefined} head
-     * @param {BodyScript} script
+     * @param {ScriptTag} script
      * @param {boolean} hasImportMap
      * @param {boolean} isFirstDeferred
      */
-    function getFixes(head, script, hasImportMap, isFirstDeferred) {
-      const { node, afterTemplate } = script;
-      const isModule = getScriptType(node) === "module";
+    function getSuggestions(head, script, hasImportMap, isFirstDeferred) {
+      const isModule = getScriptType(script) === "module";
       // Import maps should come before the modules that use them.
       if (!head || (isModule && hasImportMap)) {
-        return {};
+        return [];
       }
 
-      const asyncAttr = findAttr(node, "async");
+      const asyncAttr = findAttr(script, "async");
       if (asyncAttr) {
-        const dropAsync = isModule || findAttr(node, "defer");
-        return {
-          suggest: [
-            {
-              messageId: dropAsync
-                ? MESSAGE_IDS.SUGGEST_MOVE_WITHOUT_ASYNC
-                : MESSAGE_IDS.SUGGEST_MOVE_DEFER,
-              fix: createMove(
-                head,
-                node,
-                replaceAttr(node, asyncAttr, dropAsync ? "" : "defer")
-              ),
-            },
-          ],
-        };
+        const dropAsync = isModule || findAttr(script, "defer");
+        return [
+          {
+            messageId: dropAsync
+              ? MESSAGE_IDS.SUGGEST_MOVE_WITHOUT_ASYNC
+              : MESSAGE_IDS.SUGGEST_MOVE_DEFER,
+            fix: createMove(
+              head,
+              script,
+              replaceAttr(script, asyncAttr, dropAsync ? "" : "defer")
+            ),
+          },
+        ];
       }
 
-      // Deferred scripts run in document order. Moving only the first one keeps
-      // the order, even if the report of an earlier script is disabled.
+      // Deferred scripts run in document order. Moving a later one before the
+      // first one would change the order.
       if (!isFirstDeferred) {
-        return {};
+        return [];
       }
-      const fix = createMove(
-        head,
-        node,
-        sourceText.slice(node.range[0], node.range[1])
-      );
-      return afterTemplate
-        ? { suggest: [{ messageId: MESSAGE_IDS.SUGGEST_MOVE, fix }] }
-        : { fix };
+      return [
+        {
+          messageId: MESSAGE_IDS.SUGGEST_MOVE,
+          fix: createMove(
+            head,
+            script,
+            sourceText.slice(script.range[0], script.range[1])
+          ),
+        },
+      ];
     }
 
     return createVisitors(context, {
@@ -275,23 +253,28 @@ module.exports = {
         const scripts = collectScripts(body);
         const head = findClosedHead(body);
         const hasImportMap = scripts.some(
-          ({ node }) => getScriptType(node) === "importmap"
+          (script) => getScriptType(script) === "importmap"
         );
         let isFirstDeferred = true;
 
         for (const script of scripts) {
-          const mode = getLoadingMode(script.node);
+          const mode = getLoadingMode(script);
           if (!mode) {
             continue;
           }
           context.report({
             loc: {
-              start: script.node.openStart.loc.start,
-              end: script.node.openEnd.loc.end,
+              start: script.openStart.loc.start,
+              end: script.openEnd.loc.end,
             },
             messageId: MESSAGE_IDS.MOVE_TO_HEAD,
             data: { mode },
-            ...getFixes(head, script, hasImportMap, isFirstDeferred),
+            suggest: getSuggestions(
+              head,
+              script,
+              hasImportMap,
+              isFirstDeferred
+            ),
           });
           if (mode !== "async") {
             isFirstDeferred = false;

@@ -9,8 +9,6 @@ description: >-
 
 > Enforce placing `defer`, `async` and `module` scripts in `<head>`
 
-**Fixable:** This rule is automatically fixable using the `--fix` flag on the command line.
-
 ## How to use
 
 ```js,.eslintrc.js
@@ -64,16 +62,16 @@ The rule does not report:
 - Scripts in `<template>`, `<noscript>`, `<svg>` and `<math>`.
 - Scripts in files or templates without a `<body>`, such as partials.
 
-### Automatic fixes
+### Suggestions
 
-`defer` and `module` scripts are moved to the end of the `<head>`. They still run after the document is parsed, in the same order.
+The rule doesn't fix the code with `--fix`, since moving a script can change how the page works. It offers these editor suggestions instead:
 
-The rule only offers an editor suggestion when moving the script can change how the page works:
+- `defer` and `module` scripts: move the script to the end of the `<head>`. Deferred scripts run in document order, so only the first one in the `<body>` has the suggestion. Apply it to get the suggestion for the next one.
+- `async` scripts: move the script and replace `async` with `defer`, since an `async` script in the `<head>` can run before the `<body>` is parsed. `async` is only removed when the script is a module or already has `defer`.
 
-- An `async` script can run before the `<body>` is parsed once it is in the `<head>`. The suggestion also replaces `async` with `defer`, or removes `async` when the script is a module or already has `defer`.
-- A script after a template expression, such as a Handlebars or PHP tag, may be rendered conditionally.
+Check that a template expression, such as a Handlebars or PHP tag, doesn't render the script conditionally before you apply a suggestion.
 
-There is no fix when the `<head>` or its end tag is missing, or for modules when the `<body>` has an import map, which should come before the modules. In that case, move the import map to the `<head>` first.
+There is no suggestion when the `<head>` or its end tag is missing, or for modules when the `<body>` has an import map, which should come before the modules. In that case, move the import map to the `<head>` first.
 
 ## Further Reading
 
