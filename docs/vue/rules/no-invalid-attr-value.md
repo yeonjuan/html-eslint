@@ -58,7 +58,7 @@ Components, custom elements, and dynamic values are ignored.
 
 Examples of **incorrect** code for this rule:
 
-```vue
+```html,incorrect
 <template>
   <input type="invalid-type" />
   <button :type="'invalid'">Click</button>
@@ -68,7 +68,7 @@ Examples of **incorrect** code for this rule:
 
 Examples of **correct** code for this rule:
 
-```vue
+```html,correct
 <template>
   <input type="email" />
   <button :type="'submit'">Click</button>

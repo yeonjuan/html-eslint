@@ -12,12 +12,14 @@ html-eslint is an eslint-plugin that allows developers to lint HTML and HTML-lik
 - **HTML Rules**: https://html-eslint.org/docs/rules
 - **React Rules**: https://html-eslint.org/docs/react/rules
 - **Svelte Rules**: https://html-eslint.org/docs/svelte/rules
+- **Vue Rules**: https://html-eslint.org/docs/vue/rules
 - **Angular Template Rules**: https://html-eslint.org/docs/angular-template/rules
 - **Playground**: https://html-eslint.org/playground
 - **GitHub**: https://github.com/yeonjuan/html-eslint
 - **npm (html)**: https://www.npmjs.com/package/@html-eslint/eslint-plugin
 - **npm (react)**: https://www.npmjs.com/package/@html-eslint/eslint-plugin-react
 - **npm (svelte)**: https://www.npmjs.com/package/@html-eslint/eslint-plugin-svelte
+- **npm (vue)**: https://www.npmjs.com/package/@html-eslint/eslint-plugin-vue
 - **npm (angular-template)**: https://www.npmjs.com/package/@html-eslint/eslint-plugin-angular-template
 
 ## 1. For HTML and HTML in JS (Lit)
@@ -148,7 +150,48 @@ export default [
 - Svelte Getting Started / Detailed Usage: https://html-eslint.org/docs/svelte/getting-started
 - All Available Svelte Rules: https://html-eslint.org/docs/svelte/rules
 
-## 4. For Angular Template
+## 4. For Vue
+
+If you are building Vue applications, html-eslint provides dedicated rules specifically tailored for Vue components via the `@html-eslint/eslint-plugin-vue` package.
+
+### Basic Setup
+
+#### 1. Install the dependency:
+
+```bash
+npm install --save-dev eslint @html-eslint/eslint-plugin-vue vue-eslint-parser
+```
+
+#### 2. Configure:
+
+Update your configuration file to include the Vue-specific plugin and rules.
+
+```javascript
+import htmlVue from "@html-eslint/eslint-plugin-vue";
+import vueParser from "vue-eslint-parser";
+
+export default [
+  {
+    files: ["**/*.vue"],
+    languageOptions: {
+      parser: vueParser,
+    },
+    plugins: {
+      "@html-eslint/vue": htmlVue,
+    },
+    rules: {
+      "@html-eslint/vue/no-invalid-attr-value": "error",
+      "@html-eslint/vue/no-obsolete-tags": "error",
+    },
+  },
+];
+```
+
+#### Helpful Links
+- Vue Getting Started / Detailed Usage: https://html-eslint.org/docs/vue/getting-started
+- All Available Vue Rules: https://html-eslint.org/docs/vue/rules
+
+## 5. For Angular Template
 
 If you are building Angular applications, html-eslint provides dedicated rules specifically tailored for Angular templates via the `@html-eslint/eslint-plugin-angular-template` package.
 

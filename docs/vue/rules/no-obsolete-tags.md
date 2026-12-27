@@ -40,7 +40,7 @@ Components, custom elements, and dynamic values are ignored.
 
 Examples of **incorrect** code for this rule:
 
-```vue
+```html,incorrect
 <template>
   <center>Centered text</center>
   <font color="red">Red text</font>
@@ -49,7 +49,7 @@ Examples of **incorrect** code for this rule:
 
 Examples of **correct** code for this rule:
 
-```vue
+```html,correct
 <template>
   <div style="text-align: center">Centered text</div>
   <span style="color: red">Red text</span>

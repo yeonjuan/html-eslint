@@ -40,7 +40,7 @@ Components, custom elements, and dynamic values are ignored.
 
 Examples of **incorrect** code for this rule:
 
-```vue
+```html,incorrect
 <template>
   <table align="center" bgcolor="#ffffff"></table>
   <img src="image.jpg" :border="0" />
@@ -50,7 +50,7 @@ Examples of **incorrect** code for this rule:
 
 Examples of **correct** code for this rule:
 
-```vue
+```html,correct
 <template>
   <table style="background-color: #ffffff"></table>
   <img src="image.jpg" style="border: 0" />

@@ -2741,7 +2741,7 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@html-eslint/eslint-plugin-vue@workspace:packages/eslint-plugin-vue":
+"@html-eslint/eslint-plugin-vue@npm:^0.70.0, @html-eslint/eslint-plugin-vue@workspace:packages/eslint-plugin-vue":
   version: 0.0.0-use.local
   resolution: "@html-eslint/eslint-plugin-vue@workspace:packages/eslint-plugin-vue"
   dependencies:
@@ -18789,6 +18789,7 @@ __metadata:
     "@html-eslint/eslint-plugin-angular-template": "npm:^0.70.0"
     "@html-eslint/eslint-plugin-react": "npm:^0.70.0"
     "@html-eslint/eslint-plugin-svelte": "npm:^0.70.0"
+    "@html-eslint/eslint-plugin-vue": "npm:^0.70.0"
     "@html-eslint/parser": "npm:^0.70.0"
     "@html-eslint/web-linter": "npm:^0.70.0"
     "@html-kit/html": "npm:^0.0.4"
