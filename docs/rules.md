@@ -31,6 +31,7 @@
 | [no-target-blank](rules/no-target-blank)                         | Disallow usage of unsafe `target='_blank'`                                                     |       |
 | [no-whitespace-only-children](rules/no-whitespace-only-children) | Disallow tags with only whitespace children.                                                   | 🔧    |
 | [prefer-https](rules/prefer-https)                               | Prefer to use HTTPS for embedded resources                                                     |       |
+| [prefer-script-in-head](rules/prefer-script-in-head)             | Enforce placing `defer`, `async` and `module` scripts in `<head>`                              | 🔧    |
 | [require-attrs](rules/require-attrs)                             | Require specified attributes                                                                   | 🔧    |
 | [require-button-type](rules/require-button-type)                 | Require use of the button element with a valid type attribute.                                 | 🔧    |
 | [require-closing-tags](rules/require-closing-tags)               | Require closing tags.                                                                          | ⭐ 🔧 |

@@ -65,6 +65,7 @@ const noInvalidAttrValue = require("./no-invalid-attr-value");
 const noInvalidContentModel = require("./no-invalid-content-model");
 const headOrder = require("./head-order");
 const svgRequireViewbox = require("./svg-require-viewbox");
+const preferScriptInHead = require("./prefer-script-in-head");
 // import new rule here ↑
 // DO NOT REMOVE THIS COMMENT
 
@@ -136,6 +137,7 @@ const rules = {
   "head-order": headOrder,
   "require-details-summary": requireDetailsSummary,
   "svg-require-viewbox": svgRequireViewbox,
+  "prefer-script-in-head": preferScriptInHead,
   // export new rule here ↑
   // DO NOT REMOVE THIS COMMENT
 };
