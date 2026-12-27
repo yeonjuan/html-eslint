@@ -9,6 +9,7 @@ export type VDirectiveKey = AST.VDirectiveKey;
 export type VIdentifier = AST.VIdentifier;
 export type VLiteral = AST.VLiteral;
 export type VExpressionContainer = AST.VExpressionContainer;
+export type ESLintNode = AST.ESLintNode;
 export type Literal = AST.ESLintLiteral;
 export type TemplateLiteral = AST.ESLintTemplateLiteral;
 
@@ -21,5 +22,6 @@ export interface RuleModule {
 }
 
 export interface TemplateVisitor {
+  VAttribute?: (node: VAttribute | VDirective) => void;
   VElement?: (node: VElement) => void;
 }

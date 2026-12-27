@@ -65,6 +65,14 @@ baz
   ],
   invalid: [
     {
+      code: '<p class="foo\r\n bar  baz\r\n qux  quux"></p>',
+      output: '<p class="foo\r\n bar baz\r\n qux quux"></p>',
+      errors: [
+        { messageId: "extraSpacing", line: 2, column: 6 },
+        { messageId: "extraSpacing", line: 3, column: 6 },
+      ],
+    },
+    {
       code: `<button class=" foo"></button>`,
       output: `<button class="foo"></button>`,
       errors: [

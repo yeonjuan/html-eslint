@@ -13,6 +13,7 @@
  * } from "../types"
  */
 
+import { getRenderedNodes, getRenderedParent } from "../rules/utils/content";
 import { VueAttributeAdapter } from "./attribute";
 
 /** @implements {ElementAdapter} */
@@ -64,19 +65,26 @@ export class VueElementAdapter {
     return this.node;
   }
 
-  // No rule for Vue checks the structure yet, so it's reported as unknown.
-
+  /** @returns {{ name: string; isCustomElement: boolean }} */
   getParentContainer() {
-    return { name: "", isCustomElement: true };
+    const parent = getRenderedParent(this.node, this.sourceCode);
+    return parent
+      ? { name: parent.name, isCustomElement: false }
+      : { name: "", isCustomElement: true };
   }
 
   /** @returns {ElementAdapter | null} */
   getContentParent() {
-    return null;
+    const parent = getRenderedParent(this.node, this.sourceCode);
+    return parent && new VueElementAdapter(parent, this.sourceCode);
   }
 
   /** @returns {(ElementAdapter | ContentText | null)[]} */
   getContentChildren() {
-    return [null];
+    return getRenderedNodes(this.node, this.sourceCode).map((child) =>
+      child && "type" in child
+        ? new VueElementAdapter(child, this.sourceCode)
+        : child
+    );
   }
 }

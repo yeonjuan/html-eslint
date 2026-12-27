@@ -49,7 +49,7 @@ describe("VueElementAdapter", () => {
     const text = `<template>${html}</template>`;
     const { ast } = vueParser.parseForESLint(text, { ecmaVersion: 2022 });
     const [node] = ast.templateBody.children;
-    return { text, node, adapter: new VueElementAdapter(node, { text }) };
+    return { text, node, adapter: new VueElementAdapter(node, { text, ast }) };
   }
 
   test("should describe the element", () => {
@@ -58,13 +58,6 @@ describe("VueElementAdapter", () => {
     expect(text.slice(...adapter.getOpenStartRange())).toBe("<p");
     expect(adapter.getLocation()).toBe(node.loc);
     expect(adapter.getNode()).toBe(node);
-  });
-
-  test("should report the structure as unknown", () => {
-    const { adapter } = createAdapter("<li>a</li>");
-    expect(adapter.getParentContainer()?.isCustomElement).toBe(true);
-    expect(adapter.getContentParent()).toBe(null);
-    expect(adapter.getContentChildren()).toEqual([null]);
   });
 
   test("should describe the attributes", () => {

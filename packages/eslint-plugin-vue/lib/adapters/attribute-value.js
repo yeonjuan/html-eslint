@@ -5,6 +5,7 @@
  *   SourceLocation
  * } from "@html-eslint/types"
  * @import {
+ *   ESLintNode,
  *   Literal,
  *   SourceCode,
  *   TemplateLiteral,
@@ -16,14 +17,15 @@
 import { AST_NODE_TYPES } from "../constants/node-types";
 
 /**
- * @param {VLiteral | VExpressionContainer} node
+ * @param {VLiteral | VExpressionContainer | ESLintNode} node
  * @returns {VLiteral | Literal | TemplateLiteral | null}
  */
 function getStaticNode(node) {
   if (node.type === AST_NODE_TYPES.VLiteral) {
     return node;
   }
-  const { expression } = node;
+  const expression =
+    node.type === AST_NODE_TYPES.VExpressionContainer ? node.expression : node;
   if (
     expression?.type === AST_NODE_TYPES.Literal ||
     (expression?.type === AST_NODE_TYPES.TemplateLiteral &&
@@ -37,7 +39,7 @@ function getStaticNode(node) {
 /** @implements {AttributeValueAdapter} */
 export class VueAttributeValueAdapter {
   /**
-   * @param {VLiteral | VExpressionContainer} node
+   * @param {VLiteral | VExpressionContainer | ESLintNode} node
    * @param {SourceCode} sourceCode
    */
   constructor(node, sourceCode) {

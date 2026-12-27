@@ -16,18 +16,24 @@
  */
 
 import { AST_NODE_TYPES } from "../constants/node-types";
+import { isHTMLElement } from "../rules/utils/template";
 import { VueAttributeValueAdapter } from "./attribute-value";
 
 /** @implements {AttributeKeyAdapter} */
 class VueAttributeKeyAdapter {
-  /** @param {VIdentifier} node */
-  constructor(node) {
+  /**
+   * @param {VIdentifier} node
+   * @param {boolean} isCaseSensitive
+   */
+  constructor(node, isCaseSensitive) {
     /** @private */
     this.node = node;
+    /** @private */
+    this.isCaseSensitive = isCaseSensitive;
   }
 
   getValue() {
-    return this.node.name;
+    return this.isCaseSensitive ? this.node.rawName : this.node.name;
   }
 
   hasExpression() {
@@ -84,7 +90,14 @@ export class VueAttributeAdapter {
   }
 
   getKey() {
-    return this.name && new VueAttributeKeyAdapter(this.name);
+    return (
+      this.name &&
+      // Props of components and attributes of SVG elements
+      new VueAttributeKeyAdapter(
+        this.name,
+        !isHTMLElement(this.node.parent.parent)
+      )
+    );
   }
 
   getValue() {

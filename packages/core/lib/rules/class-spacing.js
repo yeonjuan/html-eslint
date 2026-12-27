@@ -11,7 +11,7 @@
 
 const CLASS_BETWEEN_EXTRA_SPACES_REGEX = /\s{2,}/;
 const CLASS_BETWEEN_EXTRA_SPACES_REGEX_GLOBAL = /\s{2,}/g;
-const LINE_BREAK_REGEX = /\r\n|[\r\n\u2028\u2029]/u;
+const LINE_BREAK_REGEX = /\r\n|[\r\n\u2028\u2029]/gu;
 /**
  * @type {{
  *   extraSpacing: "extraSpacing";
@@ -58,14 +58,14 @@ function checkLeading(value, loc, range, result) {
  * @returns {{ line: string; start: number }[]}
  */
 function splitLines(value) {
-  const lines = value.split(LINE_BREAK_REGEX);
-  let pos = 0;
-  return lines.map((line, i) => {
-    const entry = { line, start: pos };
-    const lineBreakLength = i < lines.length - 1 ? 1 : 0;
-    pos += line.length + lineBreakLength;
-    return entry;
-  });
+  const lines = [];
+  let start = 0;
+  for (const match of value.matchAll(LINE_BREAK_REGEX)) {
+    lines.push({ line: value.slice(start, match.index), start });
+    start = match.index + match[0].length;
+  }
+  lines.push({ line: value.slice(start), start });
+  return lines;
 }
 
 /**

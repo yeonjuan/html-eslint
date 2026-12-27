@@ -9,12 +9,26 @@
 
 import { AST_NODE_TYPES, HTML_NAMESPACE } from "../../constants/node-types";
 
-/** Built-in Vue elements which are written in lowercase. */
-const VUE_ELEMENTS = new Set(["component", "slot"]);
+/** Built-in Vue elements and components which may be written in lowercase. */
+const VUE_ELEMENTS = new Set([
+  "component",
+  "slot",
+  "suspense",
+  "teleport",
+  "transition",
+]);
+
+/** Directives which make a `<template>` not rendered as an element. */
+const TEMPLATE_DIRECTIVES = ["if", "else-if", "else", "for", "slot"];
+
+/** @param {VElement} node */
+function isRootTemplate(node) {
+  return node.parent.type === AST_NODE_TYPES.VDocumentFragment;
+}
 
 /**
- * Registers a visitor for the `<template>` of a Vue file, which isn't a part of
- * the AST traversed by ESLint.
+ * Registers a visitor for the content of the `<template>` of a Vue file, which
+ * isn't a part of the AST traversed by ESLint.
  *
  * @param {RuleContext} context
  * @param {TemplateVisitor} visitor
@@ -23,7 +37,18 @@ const VUE_ELEMENTS = new Set(["component", "slot"]);
 export function defineTemplateVisitor(context, visitor) {
   const { parserServices } = context.sourceCode;
   if (parserServices?.defineTemplateBodyVisitor) {
-    return parserServices.defineTemplateBodyVisitor(visitor);
+    const { VElement: visitElement } = visitor;
+    return parserServices.defineTemplateBodyVisitor({
+      ...visitor,
+      ...(visitElement && {
+        /** @param {VElement} node */
+        VElement(node) {
+          if (!isRootTemplate(node)) {
+            visitElement(node);
+          }
+        },
+      }),
+    });
   }
   if (!context.filename.endsWith(".vue")) {
     return {};
@@ -39,6 +64,22 @@ export function defineTemplateVisitor(context, visitor) {
   };
 }
 
+/**
+ * @param {VElement} node
+ * @param {string} name
+ */
+export function hasDirective(node, name) {
+  return node.startTag.attributes.some(
+    ({ key }) =>
+      key.type === AST_NODE_TYPES.VDirectiveKey && key.name.name === name
+  );
+}
+
+/** @param {VElement} node */
+export function isPascalCaseComponent(node) {
+  return node.namespace === HTML_NAMESPACE && /[A-Z]/.test(node.rawName);
+}
+
 /** @param {VElement} node */
 function isVueComponentByIs(node) {
   return node.startTag.attributes.some(
@@ -51,8 +92,8 @@ function isVueComponentByIs(node) {
 
 /**
  * Whether the node is rendered as the HTML element of its name. It isn't for
- * components, custom elements, SVG and MathML elements, and the root
- * `<template>` of the file.
+ * components, custom elements, SVG and MathML elements, and `<template>` used
+ * for the syntax of Vue.
  *
  * @param {VElement} node
  */
@@ -61,7 +102,11 @@ export function isHTMLElement(node) {
     node.namespace === HTML_NAMESPACE &&
     /^[a-z][a-z0-9]*$/.test(node.rawName) &&
     !VUE_ELEMENTS.has(node.name) &&
-    node.parent.type !== AST_NODE_TYPES.VDocumentFragment &&
-    !isVueComponentByIs(node)
+    !isRootTemplate(node) &&
+    !isVueComponentByIs(node) &&
+    !(
+      node.name === "template" &&
+      TEMPLATE_DIRECTIVES.some((name) => hasDirective(node, name))
+    )
   );
 }

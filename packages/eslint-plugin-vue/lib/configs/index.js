@@ -3,7 +3,8 @@
 import rules from "../rules/index.js";
 
 const allRules = Object.keys(rules).reduce((acc, ruleName) => {
-  acc[`@html-eslint/vue/${ruleName}`] = "error";
+  acc[`@html-eslint/vue/${ruleName}`] =
+    ruleName === "use-baseline" ? "warn" : "error";
   return acc;
 }, /** @type {Record<string, "error" | "warn">} */ ({}));
 
