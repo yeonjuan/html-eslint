@@ -228,5 +228,14 @@ html\`<div onclick=\${handler}></div>\``,
         },
       ],
     },
+    {
+      code: "html`\r\n<div>\r\n  <a href='/home'>Home</a>\r\n</div>`",
+      output: 'html`\r\n<div>\r\n  <a href="/home">Home</a>\r\n</div>`',
+      errors: [
+        {
+          messageId: "unexpected",
+        },
+      ],
+    },
   ],
 });

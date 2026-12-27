@@ -129,4 +129,32 @@ describe("parseTemplate", () => {
       })
     );
   });
+
+  test("with CRLF", () => {
+    const code =
+      "html`<div>\r\n  ${\r\n  text}\r\n  <p id='a'>\r\n</p></div>`;";
+    const ast = parseCode(code);
+
+    // @ts-ignore
+    const exp = ast.body[0].expression.quasi;
+    const sourcecode = createSourceCode(code, ast);
+    const { html } = templateParser.parse(exp, sourcecode, visitors);
+
+    expect(html).toBe(code.slice("html`".length, -"`;".length));
+
+    const [value] = visitors.AttributeValue.mock.calls[0];
+    expect(code.slice(...value.range)).toBe("a");
+    expect(value.loc).toEqual({
+      start: { line: 4, column: 9 },
+      end: { line: 4, column: 10 },
+    });
+
+    const [text] = visitors.Text.mock.calls[0];
+    const template = text.parts.find(
+      (/** @type {any} */ part) => part.type === NodeTypes.Template
+    );
+    expect(code.slice(...template.range)).toBe("${\r\n  text}");
+    expect(code.slice(...template.open.range)).toBe("${");
+    expect(code.slice(...template.close.range)).toBe("}");
+  });
 });
