@@ -18,6 +18,7 @@
     "@html-eslint/eslint-plugin-angular-template": "^0.70.0",
     "@html-eslint/eslint-plugin-react": "^0.70.0",
     "@html-eslint/eslint-plugin-svelte": "^0.70.0",
+    "@html-eslint/eslint-plugin-vue": "^0.70.0",
     "@html-eslint/parser": "^0.70.0",
     "@html-eslint/web-linter": "^0.70.0",
     "@html-kit/html": "^0.0.4",

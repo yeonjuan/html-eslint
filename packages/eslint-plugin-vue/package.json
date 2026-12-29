@@ -1,0 +1,70 @@
+{
+  "name": "@html-eslint/eslint-plugin-vue",
+  "version": "0.70.0",
+  "type": "module",
+  "description": "ESLint plugin for HTML with Vue support",
+  "author": "yeonjuan",
+  "homepage": "https://github.com/yeonjuan/html-eslint#readme",
+  "license": "MIT",
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/yeonjuan/html-eslint.git"
+  },
+  "scripts": {
+    "test": "NODE_OPTIONS='--experimental-vm-modules' jest --coverage",
+    "ts": "tsc --noEmit",
+    "lint": "eslint .",
+    "build": "tsup"
+  },
+  "bugs": {
+    "url": "https://github.com/yeonjuan/html-eslint/issues"
+  },
+  "keywords": [
+    "eslint",
+    "eslintplugin",
+    "eslint-plugin",
+    "html",
+    "vue",
+    "lint"
+  ],
+  "dependencies": {
+    "@html-eslint/core": "^0.70.0"
+  },
+  "peerDependencies": {
+    "eslint": "^8.57.0 || ^9.0.0 || ^10.0.0-0",
+    "vue-eslint-parser": "^10.0.0"
+  },
+  "devDependencies": {
+    "@html-eslint/types": "^0.70.0",
+    "@typescript-eslint/parser": "^8.77.0",
+    "@typescript-eslint/types": "^8.77.0",
+    "jest": "^30.5.2",
+    "tsup": "^9.0.0",
+    "typescript": "^5.9.3",
+    "vue-eslint-parser": "^10.5.1"
+  },
+  "engines": {
+    "node": "^18.18.0 || ^20.9.0 || >=21.1.0"
+  }
+}

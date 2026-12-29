@@ -77,6 +77,7 @@ module.exports = [
       "tools/**/*.mjs",
       "packages/core/**/*.js",
       "packages/eslint-plugin-svelte/**/*.js",
+      "packages/eslint-plugin-vue/**/*.js",
       "**/*.mjs",
     ],
     languageOptions: {

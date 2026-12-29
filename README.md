@@ -5,7 +5,7 @@
     <img src="packages/website/src/assets/logo_180x180.png" alt="Logo" width="90" height="90">
   </a>
    <p align="center">
-  Monorepo for ESLint plugin which supports linting HTML(HyperText Markup Language) with ESLint, including React, Angular Template, and Svelte-specific HTML linting.
+  Monorepo for ESLint plugin which supports linting HTML(HyperText Markup Language) with ESLint, including React, Angular Template, Svelte, and Vue-specific HTML linting.
   <br/>
   <br/>
   <a href="https://html-eslint.org/playground">View Demo</a>
@@ -62,6 +62,12 @@ If you’d like to support html-eslint, please consider starring it on GitHub or
 
 1. [Getting Started](https://html-eslint.org/docs/svelte/getting-started)
 1. [Rules](https://html-eslint.org/docs/svelte/rules)
+1. [License](#License)
+
+### Vue
+
+1. [Getting Started](https://html-eslint.org/docs/vue/getting-started)
+1. [Rules](https://html-eslint.org/docs/vue/rules)
 1. [License](#License)
 
 ## Lint JavaScript inside HTML

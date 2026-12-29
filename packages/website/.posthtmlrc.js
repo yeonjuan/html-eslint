@@ -7,6 +7,7 @@ const {
 const rulesRecord = require("@html-eslint/eslint-plugin/lib/rules");
 const reactRulesRecord = require('@html-eslint/eslint-plugin-react/lib/rules');
 const svelteRulesRecord = require('@html-eslint/eslint-plugin-svelte').default.rules;
+const vueRulesRecord = require('@html-eslint/eslint-plugin-vue').default.rules;
 const angularTemplateRulesRecord = require('@html-eslint/eslint-plugin-angular-template/lib/rules');
 
 const rules = {
@@ -53,6 +54,9 @@ const expressionsOption = {
     }),
     navsSvelte: Object.keys(svelteRulesRecord).map((rulename) => {
       return [rulename, '~/src/docs/svelte/rules/' + rulename + ".html"]
+    }),
+    navsVue: Object.keys(vueRulesRecord).map((rulename) => {
+      return [rulename, '~/src/docs/vue/rules/' + rulename + ".html"]
     }),
     navsAngularTemplate: Object.keys(angularTemplateRulesRecord).map((rulename) => {
       return [rulename, '~/src/docs/angular-template/rules/' + rulename + ".html"]

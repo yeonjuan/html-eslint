@@ -1,6 +1,6 @@
 # `@html-eslint/core`
 
-Core HTML validation logic shared across html-eslint plugins (Angular, Svelte, React).
+Core HTML validation logic shared across html-eslint plugins (Angular, Svelte, React, Vue).
 
 ## Installation
 

@@ -1,0 +1,9 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["DOM"],
+    // The type declarations of vue-eslint-parser have unresolved names.
+    "skipLibCheck": true
+  },
+  "include": ["lib/**/*"]
+}

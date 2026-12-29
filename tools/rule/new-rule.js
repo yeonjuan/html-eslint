@@ -30,6 +30,11 @@ const PLUGIN_CONFIGS = {
     docsDir: path.join(ROOT_DIR, "docs/svelte/rules"),
     templatesDir: path.join(TEMPLATES_DIR, "svelte"),
   },
+  vue: {
+    pluginDir: path.join(ROOT_DIR, "packages/eslint-plugin-vue"),
+    docsDir: path.join(ROOT_DIR, "docs/vue/rules"),
+    templatesDir: path.join(TEMPLATES_DIR, "vue"),
+  },
 };
 
 /** @param {string} ruleName @returns {string} */
