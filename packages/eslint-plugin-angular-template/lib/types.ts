@@ -40,6 +40,7 @@ export interface AngularBoundAttribute extends AngularNode {
 export interface AngularElement extends AngularNode {
   type: "Element$1";
   name: string;
+  sourceSpan: AngularSourceSpan;
   attributes: AngularTextAttribute[];
   inputs: AngularBoundAttribute[];
   outputs: AngularBoundEvent[];
