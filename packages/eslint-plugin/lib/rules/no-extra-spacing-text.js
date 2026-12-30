@@ -12,7 +12,7 @@
  */
 
 const { RULE_CATEGORY } = require("../constants");
-const { isOverlapWithTemplates } = require("./utils/node");
+const { isOverlapWithTemplates, isPreformattedTag } = require("./utils/node");
 const { getSourceCode } = require("./utils/source-code");
 const { createVisitors } = require("./utils/visitors");
 const { getRuleUrl } = require("./utils/rule");
@@ -67,13 +67,15 @@ module.exports = {
     const tagStack = [];
 
     /**
-     * Whether the node being visited is inside one of the `skip` tags, at any
-     * depth (e.g. `<pre><code>...</code></pre>` with `skip: ["pre"]`).
+     * Whether the node being visited is inside a preformatted tag or one of the
+     * `skip` tags, at any depth (e.g. `<pre><code>...</code></pre>`).
      *
      * @returns {boolean}
      */
     function isInSkipTag() {
-      return tagStack.some((tag) => skipTags.includes(tag.name));
+      return tagStack.some(
+        (tag) => isPreformattedTag(tag) || skipTags.includes(tag.name)
+      );
     }
 
     /** @param {CommentContent | Text} node */

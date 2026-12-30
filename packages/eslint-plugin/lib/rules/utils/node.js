@@ -310,6 +310,18 @@ function getNameOf(node) {
 const PREFORMATTED_TAGS = ["pre", "xmp", "textarea"];
 
 /**
+ * Whether the element keeps its whitespace as is (`<pre>`, `<xmp>`,
+ * `<textarea>`). An unclosed one is ignored, because the parser puts everything
+ * after it inside.
+ *
+ * @param {Tag} node
+ * @returns {boolean}
+ */
+function isPreformattedTag(node) {
+  return !!node.close && PREFORMATTED_TAGS.includes(node.name.toLowerCase());
+}
+
+/**
  * Returns the content ranges of elements that keep their whitespace as is
  * (`<pre>`, `<xmp>`, `<textarea>`), so whitespace fixes can skip them.
  *
@@ -323,7 +335,7 @@ function getPreformattedRanges(node) {
     if (!isTag(child)) {
       continue;
     }
-    if (child.close && PREFORMATTED_TAGS.includes(child.name.toLowerCase())) {
+    if (child.close && isPreformattedTag(child)) {
       ranges.push([child.openEnd.range[1], child.close.range[0]]);
     } else {
       ranges.push(...getPreformattedRanges(child));
@@ -353,5 +365,6 @@ module.exports = {
   hasAttr,
   hasNonWhitespaceValue,
   getNameOf,
+  isPreformattedTag,
   getPreformattedRanges,
 };
