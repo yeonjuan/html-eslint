@@ -17,6 +17,12 @@ ruleTester.run("require-button-type", rule, {
       code: `<button type="reset">Reset Button</button>`,
     },
     {
+      code: `<BUTTON TYPE="BUTTON">Button</BUTTON>`,
+    },
+    {
+      code: `<button type="Submit">Submit Button</button>`,
+    },
+    {
       code: `<button type="{{ type }}">Button</button>`,
       languageOptions: {
         parserOptions: {
