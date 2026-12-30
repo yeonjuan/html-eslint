@@ -6,6 +6,23 @@ const templateRuleTester = createRuleTester("espree");
 
 ruleTester.run("no-ineffective-attrs", rule, {
   valid: [
+    // Attribute names and enumerated values are case-insensitive
+    {
+      code: '<INPUT TYPE="file" MULTIPLE ACCEPT="image/*">',
+    },
+    {
+      code: '<input type="FILE" accept="image/*">',
+    },
+    {
+      code: '<input type="Number" min="1" max="5" step="2">',
+    },
+    {
+      code: '<button type="SUBMIT" formaction="/save">Save</button>',
+    },
+    {
+      code: '<FORM METHOD="POST" ENCTYPE="multipart/form-data"></FORM>',
+    },
+
     // Valid input types for multiple attribute
     {
       code: '<input type="email" multiple>',
@@ -58,6 +75,43 @@ ruleTester.run("no-ineffective-attrs", rule, {
     },
   ],
   invalid: [
+    // Attribute names and enumerated values are case-insensitive
+    {
+      code: '<input TYPE="checkbox" READONLY>',
+      errors: [
+        {
+          messageId: "ineffective",
+          data: {
+            message:
+              'The "readonly" attribute has no effect on this input type.',
+          },
+        },
+      ],
+    },
+    {
+      code: '<input type="CHECKBOX" readonly>',
+      errors: [
+        {
+          messageId: "ineffective",
+          data: {
+            message:
+              'The "readonly" attribute has no effect on this input type.',
+          },
+        },
+      ],
+    },
+    {
+      code: '<button type="Button" formaction="/save">Save</button>',
+      errors: [
+        {
+          messageId: "ineffective",
+          data: {
+            message:
+              'The "formaction" attribute only works with type="submit".',
+          },
+        },
+      ],
+    },
     // Invalid multiple on text input
     {
       code: '<input type="text" multiple>',
