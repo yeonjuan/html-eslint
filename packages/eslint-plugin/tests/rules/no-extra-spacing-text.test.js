@@ -130,6 +130,18 @@ ruleTester.run("no-extra-spacing-text", rule, {
     },
 
     {
+      code: `<div>foo \r\n</div>`,
+      output: `<div>foo\r\n</div>`,
+      errors: errorsAt([1, 9, 2, 1]),
+    },
+
+    {
+      code: `<p>\r\n  foo   \r\n  bar\t\r\n</p>\r\n<!-- baz  \r\n -->`,
+      output: `<p>\r\n  foo\r\n  bar\r\n</p>\r\n<!-- baz\r\n -->`,
+      errors: errorsAt([2, 6, 3, 1], [3, 6, 4, 1], [5, 9, 6, 1]),
+    },
+
+    {
       code: `<div>foo\t\n</div>`,
       output: `<div>foo\n</div>`,
       errors: errorsAt([1, 9, 2, 1]),
