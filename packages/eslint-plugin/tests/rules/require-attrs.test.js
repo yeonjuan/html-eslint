@@ -7,6 +7,25 @@ const templateRuleTester = createRuleTester("espree");
 
 ruleTester.run("require-attrs", rule, {
   valid: [
+    // Attribute names are case-insensitive
+    {
+      code: `<IMG SRC="a.png" LOADING="lazy">`,
+      options: [{ tag: "img", attr: "loading", value: "lazy" }],
+    },
+    {
+      code: `<svg viewbox="0 0 1 1"></svg>`,
+      options: [{ tag: "svg", attr: "viewBox" }],
+    },
+    {
+      code: `<input TYPE="checkbox">`,
+      options: [
+        {
+          tag: "input",
+          attr: "name",
+          conditions: [{ attr: "type", kind: "absent" }],
+        },
+      ],
+    },
     {
       code: `<svg></svg>`,
     },
@@ -86,6 +105,18 @@ ruleTester.run("require-attrs", rule, {
     },
   ],
   invalid: [
+    {
+      code: `<IMG SRC="a.png" LOADING="eager">`,
+      options: [{ tag: "img", attr: "loading", value: "lazy" }],
+      output: `<IMG SRC="a.png" LOADING="lazy">`,
+      errors: [
+        {
+          line: 1,
+          column: 18,
+          message: "Unexpected 'loading' attribute value. 'lazy' is expected",
+        },
+      ],
+    },
     {
       code: `<img/>`,
       options: [
