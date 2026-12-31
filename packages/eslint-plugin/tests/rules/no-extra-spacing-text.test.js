@@ -95,6 +95,18 @@ ruleTester.run("no-extra-spacing-text", rule, {
     },
 
     {
+      code: `<textarea>  foo   bar  \n\tbaz\t</textarea>`,
+    },
+
+    {
+      code: `<pre>a   b\t\n<b>  c  </b><!--  d  --></pre><xmp>a   b</xmp>`,
+    },
+
+    {
+      code: `<div><PRE><code>a   b</code></PRE></div>`,
+    },
+
+    {
       code: `<!--=================\n=\t\tTitle\t\t=\n==================-->`,
       options: [
         {
@@ -105,6 +117,18 @@ ruleTester.run("no-extra-spacing-text", rule, {
   ],
 
   invalid: [
+    {
+      code: `<pre>a   b</pre>  <textarea>c   d</textarea>  <p>e   f</p>`,
+      output: `<pre>a   b</pre> <textarea>c   d</textarea> <p>e f</p>`,
+      errors: errorsAt([1, 17, 2], [1, 45, 2], [1, 51, 3]),
+    },
+
+    {
+      code: `<div><pre>a<p>b   c</p></div>`,
+      output: `<div><pre>a<p>b c</p></div>`,
+      errors: errorsAt([1, 16, 3]),
+    },
+
     {
       code: `foo   bar   `,
       output: `foo bar `,
@@ -237,6 +261,11 @@ html\`<div>
     },
   ],
   invalid: [
+    {
+      code: "html`<pre>a   b</pre><textarea>c   d</textarea><p>e   f</p>`",
+      output: "html`<pre>a   b</pre><textarea>c   d</textarea><p>e f</p>`",
+      errors: errorsAt([1, 52, 3]),
+    },
     {
       code: "html`<pre><code>a   b</code></pre><p>c   d</p>`",
       output: "html`<pre><code>a   b</code></pre><p>c d</p>`",
