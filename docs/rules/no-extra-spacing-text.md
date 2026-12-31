@@ -31,6 +31,7 @@ Note:
 
 - This rule ignores whitespace at the start of lines in order to not conflict with indentation rules. See [@html-eslint/indent](./indent).
 - This rule strips whitespace from the end of lines, as does [@html-eslint/no-trailing-spaces](./no-trailing-spaces).
+- Whitespace inside `<pre>`, `<xmp>` and `<textarea>` is not checked, because it is part of the content.
 - This rule does **not** affect whitespace around attributes. See [@html-eslint/no-extra-spacing-attrs](./no-extra-spacing-attrs).
 
 Examples of **incorrect** code for this rule:
@@ -67,16 +68,16 @@ This rule has an object option:
 #### skip
 
 You can specify a list of tag names in the `skip` option.
-Whitespace-checking is not performed inside the specified tags, including nested elements (e.g. `<pre><code>...</code></pre>`).
+Whitespace-checking is not performed inside the specified tags, including nested elements (e.g. `<code><span>...</span></code>`).
 
-Examples of **correct** code for the `{ "skip": ["pre"] }` option:
+Examples of **correct** code for the `{ "skip": ["code"] }` option:
 
 <!-- prettier-ignore -->
 ```html
 <div>
   Only short whitespace here.
 
-  <pre>    Any    kind    of   whitespace    here!    </pre>
+  <code>    Any    kind    of   whitespace    here!    </code>
 </div>
 ```
 

@@ -118,6 +118,19 @@ ruleTester.run("require-attrs", rule, {
       ],
     },
     {
+      code: `<a rel=noopener href=/a>a</a>`,
+      options: [{ tag: "a", attr: "rel", value: "noopener noreferrer" }],
+      output: `<a rel="noopener noreferrer" href=/a>a</a>`,
+      errors: [
+        {
+          line: 1,
+          column: 4,
+          message:
+            "Unexpected 'rel' attribute value. 'noopener noreferrer' is expected",
+        },
+      ],
+    },
+    {
       code: `<img/>`,
       options: [
         {
@@ -480,6 +493,19 @@ templateRuleTester.run("[template] require-attrs", rule, {
     },
   ],
   invalid: [
+    {
+      code: "html`<a rel=noopener href=/a>a</a>`",
+      options: [{ tag: "a", attr: "rel", value: "noopener noreferrer" }],
+      output: 'html`<a rel="noopener noreferrer" href=/a>a</a>`',
+      errors: [
+        {
+          line: 1,
+          column: 9,
+          message:
+            "Unexpected 'rel' attribute value. 'noopener noreferrer' is expected",
+        },
+      ],
+    },
     {
       code: 'html`<img class="image"/>`',
       options: [

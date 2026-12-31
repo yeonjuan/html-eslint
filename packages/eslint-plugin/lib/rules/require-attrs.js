@@ -1,5 +1,8 @@
 /**
- * @import {RequireAttrsOptions} from "@html-eslint/core"
+ * @import {
+ *   RequireAttrsFix,
+ *   RequireAttrsOptions
+ * } from "@html-eslint/core"
  * @import {
  *   ScriptTag,
  *   StyleTag,
@@ -17,6 +20,21 @@ const {
   REQUIRE_ATTRS_MESSAGE_IDS,
 } = require("@html-eslint/core");
 const { createElementAdapter } = require("../adapters/factory");
+
+/**
+ * Adds quotes when the fix replaces an unquoted value (e.g. `rel=noopener`),
+ * because the new value may contain spaces.
+ *
+ * @param {RequireAttrsFix} fix
+ * @param {Tag | StyleTag | ScriptTag} node
+ * @returns {RequireAttrsFix}
+ */
+function toHTMLFix({ range, text }, node) {
+  const isUnquoted = node.attributes.some(
+    (attr) => !attr.startWrapper && attr.value?.range[0] === range[0]
+  );
+  return { range, text: isUnquoted ? `"${text}"` : text };
+}
 
 /** @type {RuleModule<RequireAttrsOptions>} */
 module.exports = {
@@ -89,7 +107,7 @@ module.exports = {
               ? (
                   (fix) => (fixer) =>
                     fixer.replaceTextRange(fix.range, fix.text)
-                )(item.fix)
+                )(toHTMLFix(item.fix, node))
               : null,
         });
       }

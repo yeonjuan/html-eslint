@@ -92,7 +92,7 @@ module.exports = {
             },
           });
         } else if (
-          !VALID_BUTTON_TYPES_SET.has(typeAttr.value.value) &&
+          !VALID_BUTTON_TYPES_SET.has(typeAttr.value.value.toLowerCase()) &&
           !typeAttr.value.parts.length
         ) {
           context.report({
