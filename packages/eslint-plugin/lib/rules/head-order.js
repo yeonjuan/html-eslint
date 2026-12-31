@@ -10,6 +10,7 @@ const { getRuleUrl } = require("./utils/rule");
 const { HtmlEslintAdapter } = require("./utils/capo-adapter");
 const {
   analyzeHeadWithOrdering,
+  ElementWeights,
   getWeight,
   isMeta,
   isMetaCSP,
@@ -25,7 +26,18 @@ const { NODE_TYPES } = require("@html-eslint/parser");
 const MESSAGE_IDS = {
   WRONG_ORDER: "wrongOrder",
   WRONG_META_ORDER: "wrongMetaOrder",
+  REORDER: "reorder",
 };
+
+/**
+ * Stylesheets and synchronous scripts run in document order, so moving one past
+ * another can change the cascade or what a script sees.
+ */
+const ORDER_SENSITIVE_WEIGHTS = [
+  ElementWeights.IMPORT_STYLES,
+  ElementWeights.SYNC_SCRIPT,
+  ElementWeights.SYNC_STYLES,
+];
 
 /**
  * @typedef {Object} IgnorePattern
@@ -56,6 +68,7 @@ module.exports = {
     },
 
     fixable: "code",
+    hasSuggestions: true,
     schema: [
       {
         type: "object",
@@ -90,6 +103,8 @@ module.exports = {
         "{{nextCategory}} element should come before {{currentCategory}} element for optimal performance",
       [MESSAGE_IDS.WRONG_META_ORDER]:
         "{{next}} should come before {{current}} for optimal performance",
+      [MESSAGE_IDS.REORDER]:
+        "Reorder the elements in <head> (this changes the order in which stylesheets and synchronous scripts are applied)",
     },
   },
 
@@ -251,14 +266,26 @@ module.exports = {
         return;
       }
 
+      const sortedNonIgnored = [...nonIgnoredChildren].sort((a, b) => {
+        const weightA = getWeight(a, adapter);
+        const weightB = getWeight(b, adapter);
+        return weightB - weightA || getMetaWeight(b) - getMetaWeight(a);
+      });
+
+      /**
+       * @param {any} element
+       * @returns {boolean}
+       */
+      const isOrderSensitive = (element) =>
+        ORDER_SENSITIVE_WEIGHTS.includes(getWeight(element, adapter));
+      const orderSensitiveBefore = nonIgnoredChildren.filter(isOrderSensitive);
+      const orderSensitiveAfter = sortedNonIgnored.filter(isOrderSensitive);
+      const isFixSafe = orderSensitiveBefore.every(
+        (element, index) => element === orderSensitiveAfter[index]
+      );
+
       /** @param {RuleFixer} fixer */
       function fix(fixer) {
-        const sortedNonIgnored = [...nonIgnoredChildren].sort((a, b) => {
-          const weightA = getWeight(a, adapter);
-          const weightB = getWeight(b, adapter);
-          return weightB - weightA || getMetaWeight(b) - getMetaWeight(a);
-        });
-
         const fixes = [];
 
         // Only replace non-ignored children
@@ -281,6 +308,12 @@ module.exports = {
         return fixes;
       }
 
+      function getFixOrSuggestion() {
+        return isFixSafe
+          ? { fix }
+          : { suggest: [{ messageId: MESSAGE_IDS.REORDER, fix }] };
+      }
+
       for (const violation of filteredViolations) {
         context.report({
           node: violation.nextElement,
@@ -289,7 +322,7 @@ module.exports = {
             nextCategory: violation.nextCategory,
             currentCategory: violation.currentCategory,
           },
-          fix,
+          ...getFixOrSuggestion(),
         });
       }
 
@@ -301,7 +334,7 @@ module.exports = {
             next: getMetaLabel(violation.nextElement),
             current: getMetaLabel(violation.currentElement),
           },
-          fix,
+          ...getFixOrSuggestion(),
         });
       }
     }
