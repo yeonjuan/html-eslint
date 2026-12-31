@@ -52,8 +52,8 @@ module.exports = {
       },
     ],
     messages: {
-      [MESSAGE_IDS.MISSING_HEIGHT]: "Missing `width` attribute for <{{name}}>",
-      [MESSAGE_IDS.MISSING_WIDTH]: "Missing `height` attribute for <{{name}}>",
+      [MESSAGE_IDS.MISSING_HEIGHT]: "Missing `height` attribute for <{{name}}>",
+      [MESSAGE_IDS.MISSING_WIDTH]: "Missing `width` attribute for <{{name}}>",
     },
   },
 

@@ -66,6 +66,14 @@ ruleTester.run("require-explicit-size", rule, {
       ],
     },
     {
+      code: `<img src="a.png" width="400">`,
+      errors: [{ message: "Missing `height` attribute for <img>" }],
+    },
+    {
+      code: `<img src="a.png" height="300">`,
+      errors: [{ message: "Missing `width` attribute for <img>" }],
+    },
+    {
       code: `<iframe></iframe>`,
       errors: [
         {

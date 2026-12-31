@@ -23,6 +23,7 @@ Examples of **incorrect** code for this rule:
 
 ```html,incorrect
 <img src="/my-image.png">
+<img src="/my-image.png" width="400">
 <iframe src="/page"></iframe>
 ```
 
