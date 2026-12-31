@@ -86,7 +86,9 @@ module.exports = {
   },
 
   create(context) {
-    const { checkElement } = requireAttrs(context.options || []);
+    const { checkElement } = requireAttrs(context.options || [], {
+      ignoreAttrCase: true,
+    });
 
     /** @param {Tag | StyleTag | ScriptTag} node */
     function check(node) {

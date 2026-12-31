@@ -179,8 +179,21 @@ function evaluateCondition(condition, matchingAttr) {
   }
 }
 
-/** @param {RequireAttrsOptions} options */
-export function requireAttrs(options) {
+/**
+ * @param {RequireAttrsOptions} options
+ * @param {{ ignoreAttrCase?: boolean }} [settings] `ignoreAttrCase` is for
+ *   languages where attribute names are case-insensitive (HTML, but not JSX)
+ */
+export function requireAttrs(options, { ignoreAttrCase = false } = {}) {
+  /**
+   * @param {string} a
+   * @param {string} b
+   * @returns {boolean}
+   */
+  function isSameAttr(a, b) {
+    return ignoreAttrCase ? a.toLowerCase() === b.toLowerCase() : a === b;
+  }
+
   /** @type {Map<string, RequireAttrsOptions>} */
   const tagOptionsMap = new Map();
 
@@ -207,9 +220,8 @@ export function requireAttrs(options) {
 
       for (const option of tagOptions) {
         const attrName = option.attr;
-        const attrIndex = findAttributeIndex(
-          attributes,
-          (key) => key.getValue() === attrName
+        const attrIndex = findAttributeIndex(attributes, (key) =>
+          isSameAttr(key.getValue(), attrName)
         );
         if (!isResolvable(attrIndex, lastSpreadIndex)) continue;
         const attr = attrIndex < 0 ? undefined : attributes[attrIndex];
@@ -218,7 +230,9 @@ export function requireAttrs(options) {
           const conditions = option.conditions.map((condition) => {
             const index = findAttributeIndex(
               attributes,
-              (key) => !key.hasExpression() && key.getValue() === condition.attr
+              (key) =>
+                !key.hasExpression() &&
+                isSameAttr(key.getValue(), condition.attr)
             );
             return { condition, index };
           });
