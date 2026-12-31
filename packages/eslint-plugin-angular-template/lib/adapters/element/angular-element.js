@@ -24,8 +24,9 @@ class AngularElementElementAdapter {
     this.node = node;
   }
 
+  /** Angular prefixes the names of SVG and MathML elements (`:svg:path`). */
   getElementName() {
-    return this.node.name;
+    return this.node.name.replace(/^:[^:]+:/, "");
   }
 
   getLocation() {
@@ -33,7 +34,8 @@ class AngularElementElementAdapter {
   }
 
   getRange() {
-    return /** @type {Range} */ (this.node.range);
+    const { start, end } = this.node.sourceSpan;
+    return /** @type {Range} */ ([start.offset, end.offset]);
   }
 
   getOpenStartLocation() {
@@ -48,17 +50,16 @@ class AngularElementElementAdapter {
       },
       end: {
         line: loc.start.line,
-        column: loc.start.column + this.node.name.length + 1,
+        column: loc.start.column + this.getElementName().length + 1,
       },
     };
   }
 
   getOpenStartRange() {
-    // eslint-disable-next-line prefer-destructuring
-    const range = /** @type {Range} */ (this.node.range);
+    const [start] = this.getRange();
     return /** @type {Range} */ ([
-      range[0],
-      range[0] + this.node.name.length + 1,
+      start,
+      start + this.getElementName().length + 1,
     ]);
   }
 

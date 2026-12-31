@@ -46,6 +46,39 @@ ruleTester.run("require-attrs", rule, {
   ],
   invalid: [
     {
+      code: "<p><img /></p>",
+      options: [{ tag: "img", attr: "loading", value: "lazy" }],
+      errors: [
+        {
+          line: 1,
+          column: 4,
+          message: "Missing 'loading' attribute on 'img' tag",
+        },
+      ],
+    },
+    {
+      code: "<div><svg></svg></div>",
+      options: [{ tag: "svg", attr: "viewBox", value: "0 0 100 100" }],
+      errors: [
+        {
+          line: 1,
+          column: 6,
+          message: "Missing 'viewBox' attribute on 'svg' tag",
+        },
+      ],
+    },
+    {
+      code: '<img alt="foo" />',
+      options: [{ tag: "img", attr: "alt", value: "bar" }],
+      errors: [
+        {
+          line: 1,
+          column: 6,
+          message: "Unexpected 'alt' attribute value. 'bar' is expected",
+        },
+      ],
+    },
+    {
       code: "<img />",
       options: [{ tag: "img", attr: "alt" }],
       errors: [
