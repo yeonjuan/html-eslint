@@ -24,6 +24,9 @@ export const NO_INEFFECTIVE_ATTRS_MESSAGE_IDS = {
 
 export function noIneffectiveAttrs() {
   /**
+   * Returns the value in lower case, because the values compared below (`type`
+   * and `method`) are case-insensitive.
+   *
    * @param {ElementAdapter} adapter
    * @param {string} attrName
    * @returns {string | null}
@@ -31,9 +34,9 @@ export function noIneffectiveAttrs() {
   function getAttrValue(adapter, attrName) {
     for (const attribute of adapter.getAttributes()) {
       const attrKeyValue = attribute.getKey()?.getValue();
-      if (attrKeyValue && attrKeyValue === attrName) {
+      if (attrKeyValue && attrKeyValue.toLowerCase() === attrName) {
         const value = attribute.getValue()?.getValue();
-        return value || null;
+        return value ? value.toLowerCase() : null;
       }
     }
     return null;
@@ -65,7 +68,8 @@ export function noIneffectiveAttrs() {
     return adapter.getAttributes().some((attr) => {
       const key = attr.getKey();
       return (
-        key?.getValue() === attrName && !!attr?.getValue()?.hasExpression()
+        key?.getValue()?.toLowerCase() === attrName &&
+        !!attr?.getValue()?.hasExpression()
       );
     });
   }
@@ -345,7 +349,7 @@ export function noIneffectiveAttrs() {
             return false;
           }
           const method = getAttrValue(adapter, "method") || "get";
-          return method ? method.toLowerCase() !== "post" : false;
+          return method !== "post";
         },
         message:
           'The "enctype" attribute only has effect when method is "post".',
