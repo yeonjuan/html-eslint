@@ -16,6 +16,7 @@ const { getRuleUrl } = require("./utils/rule");
 const { getNameOf } = require("./utils/node");
 
 const VOID_ELEMENTS_SET = new Set(VOID_ELEMENTS);
+const FOREIGN_ELEMENTS = ["svg", "math"];
 
 const MESSAGE_IDS = {
   MISSING: "missing",
@@ -138,7 +139,9 @@ module.exports = {
         const isSelfClosingCustomElement = !!selfClosingCustomPatterns.some(
           (i) => node.name.match(i)
         );
-        const isForeign = foreignContext.length > 0;
+        const isForeign =
+          foreignContext.length > 0 ||
+          (node.selfClosing && FOREIGN_ELEMENTS.includes(node.name));
         const shouldSelfCloseCustom =
           isSelfClosingCustomElement && !node.children.length;
         const shouldSelfCloseForeign = node.selfClosing;
@@ -153,7 +156,9 @@ module.exports = {
         } else if (node.openEnd?.value !== "/>") {
           checkClosing(node);
         }
-        if (["svg", "math"].includes(node.name)) foreignContext.push(node.name);
+        if (FOREIGN_ELEMENTS.includes(node.name)) {
+          foreignContext.push(node.name);
+        }
       },
       /** @param {Tag} node */
       "Tag:exit"(node) {

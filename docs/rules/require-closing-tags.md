@@ -33,6 +33,14 @@ Examples of **correct** code for this rule:
 <div></div>
 ```
 
+Foreign elements such as `svg` and `math` can self-close:
+
+<!-- prettier-ignore -->
+```html,correct
+<svg viewBox="0 0 24 24" />
+<math />
+```
+
 ### Options
 
 This rule has an object option for [Void Elements](https://html.spec.whatwg.org/multipage/syntax.html#void-elements) and custom element patterns.

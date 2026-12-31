@@ -129,6 +129,20 @@ ruleTester.run("require-closing-tags", rule, {
 </html>
 `,
     },
+    {
+      code: `<svg viewBox="0 0 24 24" />`,
+    },
+    {
+      code: `<math />`,
+    },
+    {
+      code: `<svg />`,
+      options: [
+        {
+          selfClosing: "always",
+        },
+      ],
+    },
   ],
   invalid: [
     {
@@ -238,6 +252,27 @@ ruleTester.run("require-closing-tags", rule, {
     {
       code: `<style>`,
       errors: [{ messageId: "missing" }],
+    },
+    {
+      code: `<svg>`,
+      errors: [
+        {
+          messageId: "missing",
+        },
+      ],
+    },
+    {
+      code: `<svg /><div />`,
+      errors: [
+        {
+          messageId: "unexpected",
+          data: {
+            tag: "div",
+          },
+          line: 1,
+          column: 13,
+        },
+      ],
     },
   ],
 });
