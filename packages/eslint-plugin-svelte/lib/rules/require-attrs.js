@@ -1,4 +1,5 @@
 /**
+ * @import {RequireAttrsFix} from "@html-eslint/core"
  * @import {
  *   RuleModule,
  *   SvelteElement
@@ -7,6 +8,26 @@
 
 import { requireAttrs, REQUIRE_ATTRS_MESSAGE_IDS } from "@html-eslint/core";
 import { createElementAdapter } from "../adapters/element/factory.js";
+import { AST_NODE_TYPES } from "../constants/node-types";
+
+/**
+ * Adds quotes when the fix replaces an unquoted value (e.g. `rel=noopener`),
+ * because the new value may contain spaces.
+ *
+ * @param {RequireAttrsFix} fix
+ * @param {SvelteElement} node
+ * @returns {RequireAttrsFix}
+ */
+function toSvelteFix({ range, text }, node) {
+  const isUnquoted = node.startTag.attributes.some(
+    (attr) =>
+      attr.type === AST_NODE_TYPES.SvelteAttribute &&
+      attr.value[0]?.type === AST_NODE_TYPES.SvelteLiteral &&
+      attr.value[0].range[0] === range[0] &&
+      attr.value[0].range[1] === attr.range[1]
+  );
+  return { range, text: isUnquoted ? `"${text}"` : text };
+}
 
 /** @type {RuleModule} */
 const rule = {
@@ -74,7 +95,7 @@ const rule = {
             ? (
                 (fix) => (fixer) =>
                   fixer.replaceTextRange(fix.range, fix.text)
-              )(item.fix)
+              )(toSvelteFix(item.fix, node))
             : null,
         });
       }
