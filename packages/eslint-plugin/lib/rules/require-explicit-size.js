@@ -3,6 +3,7 @@
  * @typedef {Object} Option
  * @property {string[]} [Option.allowClass]
  * @property {string[]} [Option.allowId]
+ * @property {string[]} [Option.allowSrcPatterns]
  */
 
 const { RULE_CATEGORY } = require("../constants");
@@ -47,6 +48,12 @@ module.exports = {
               type: "string",
             },
           },
+          allowSrcPatterns: {
+            type: "array",
+            items: {
+              type: "string",
+            },
+          },
         },
         additionalProperties: false,
       },
@@ -60,6 +67,9 @@ module.exports = {
   create(context) {
     const allowClass = context.options?.[0]?.allowClass || [];
     const allowId = context.options?.[0]?.allowId || [];
+    const allowSrcPatterns = (context.options?.[0]?.allowSrcPatterns || []).map(
+      (pattern) => new RegExp(pattern, "u")
+    );
 
     const allowClassSet = new Set(allowClass);
     const allowIdSet = new Set(allowId);
@@ -79,6 +89,13 @@ module.exports = {
         const idAttr = findAttr(node, "id");
         if (idAttr?.value?.value.split(" ").some((id) => allowIdSet.has(id))) {
           return;
+        }
+
+        if (allowSrcPatterns.length) {
+          const src = findAttr(node, "src")?.value?.value;
+          if (src && allowSrcPatterns.some((pattern) => pattern.test(src))) {
+            return;
+          }
         }
 
         const width = findAttr(node, "width");
