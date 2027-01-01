@@ -81,7 +81,7 @@ module.exports = {
     /** @param {CommentContent | Text} node */
     function stripConsecutiveSpaces(node) {
       const text = node.value;
-      const matcher = /(^|[^\n \t])([ \t]+\n|\t[\t ]*|[ \t]{2,})/g;
+      const matcher = /(^|[^\n \t])([ \t]+\r?\n|\t[\t ]*|[ \t]{2,})/g;
 
       while (true) {
         const offender = matcher.exec(text);
@@ -112,7 +112,7 @@ module.exports = {
           fix(fixer) {
             return fixer.replaceTextRange(
               [indexStart, indexEnd],
-              space.endsWith(`\n`) ? `\n` : ` `
+              space.match(/\r?\n$/)?.[0] ?? ` `
             );
           },
         });
