@@ -11,7 +11,7 @@ description: >-
 
 The order of elements in the `<head>` tag can affect the (perceived) performance of a web page. This rule enforces the optimal ordering of `<head>` elements based on [capo.js](https://github.com/rviscomi/capo.js).
 
-**Fixable:** This rule is automatically fixable using the `--fix` flag on the command line.
+**Fixable:** This rule is automatically fixable using the `--fix` flag on the command line. When the fix would change the order of stylesheets (`<link rel="stylesheet">`, `<style>`) and synchronous `<script>` elements relative to each other, it is offered as a suggestion instead, because that order decides which styles win and what a script sees when it runs.
 
 ## How to use
 

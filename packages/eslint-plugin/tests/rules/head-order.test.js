@@ -538,7 +538,18 @@ ruleTester.run("head-order", rule, {
 </head>
 </html>
       `,
-      output: `
+      output: null,
+      errors: [
+        {
+          messageId: "wrongOrder",
+          data: {
+            nextCategory: "IMPORT_STYLES",
+            currentCategory: "SYNC_SCRIPT",
+          },
+          suggestions: [
+            {
+              messageId: "reorder",
+              output: `
 <html>
 <head>
   <meta charset="UTF-8">
@@ -548,11 +559,114 @@ ruleTester.run("head-order", rule, {
 </head>
 </html>
       `,
+            },
+          ],
+        },
+      ],
+    },
+    // Moving an @import style above a stylesheet changes the cascade: suggestion only
+    {
+      code: `
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Demo</title>
+  <link rel="stylesheet" href="base.css">
+  <style>@import url("theme.css"); body { color: red; }</style>
+</head>
+</html>
+      `,
+      output: null,
       errors: [
         {
           messageId: "wrongOrder",
           data: {
             nextCategory: "IMPORT_STYLES",
+            currentCategory: "SYNC_STYLES",
+          },
+          suggestions: [
+            {
+              messageId: "reorder",
+              output: `
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Demo</title>
+  <style>@import url("theme.css"); body { color: red; }</style>
+  <link rel="stylesheet" href="base.css">
+</head>
+</html>
+      `,
+            },
+          ],
+        },
+      ],
+    },
+    // Moving a sync script above a stylesheet changes what the script sees: suggestion only
+    {
+      code: `
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Demo</title>
+  <link rel="stylesheet" href="layout.css">
+  <script src="measure.js"></script>
+</head>
+</html>
+      `,
+      output: null,
+      errors: [
+        {
+          messageId: "wrongOrder",
+          data: {
+            nextCategory: "SYNC_SCRIPT",
+            currentCategory: "SYNC_STYLES",
+          },
+          suggestions: [
+            {
+              messageId: "reorder",
+              output: `
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Demo</title>
+  <script src="measure.js"></script>
+  <link rel="stylesheet" href="layout.css">
+</head>
+</html>
+      `,
+            },
+          ],
+        },
+      ],
+    },
+    // Stylesheets and sync scripts keep their order, so the fix is still automatic
+    {
+      code: `
+<html>
+<head>
+  <meta charset="utf-8">
+  <script src="measure.js"></script>
+  <title>Demo</title>
+  <link rel="stylesheet" href="layout.css">
+</head>
+</html>
+      `,
+      output: `
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Demo</title>
+  <script src="measure.js"></script>
+  <link rel="stylesheet" href="layout.css">
+</head>
+</html>
+      `,
+      errors: [
+        {
+          messageId: "wrongOrder",
+          data: {
+            nextCategory: "TITLE",
             currentCategory: "SYNC_SCRIPT",
           },
         },
