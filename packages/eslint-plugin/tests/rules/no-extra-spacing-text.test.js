@@ -114,9 +114,23 @@ ruleTester.run("no-extra-spacing-text", rule, {
         },
       ],
     },
+
+    {
+      code: `<p>foo</p><!--`,
+    },
+
+    {
+      code: `<p>foo</p>\n<!-- bar  baz\n`,
+    },
   ],
 
   invalid: [
+    {
+      code: `<p>a  b</p><!--`,
+      output: `<p>a b</p><!--`,
+      errors: errorsAt([1, 5, 2]),
+    },
+
     {
       code: `<pre>a   b</pre>  <textarea>c   d</textarea>  <p>e   f</p>`,
       output: `<pre>a   b</pre> <textarea>c   d</textarea> <p>e f</p>`,

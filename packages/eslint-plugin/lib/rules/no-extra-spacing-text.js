@@ -121,7 +121,8 @@ module.exports = {
 
     return createVisitors(context, {
       Comment(node) {
-        if (skipComments || isInSkipTag()) {
+        // An unclosed comment (`<!-- foo`) has no value
+        if (!node.value || skipComments || isInSkipTag()) {
           return;
         }
         stripConsecutiveSpaces(node.value);
