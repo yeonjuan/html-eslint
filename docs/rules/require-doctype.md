@@ -7,6 +7,8 @@ description: Require DOCTYPE declaration in HTML documents for proper rendering 
 
 This rule enforces the use of `<!DOCTYPE html>` in the document.
 
+The fix inserts it at the start of the document, or after the frontmatter if the parser option `frontmatter` is `true`.
+
 ## How to use
 
 ```js,.eslintrc.js

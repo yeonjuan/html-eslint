@@ -34,5 +34,42 @@ ruleTester.run("require-doctype", rule, {
         },
       ],
     },
+    {
+      code: `</p><html></html>`,
+      output: `<!DOCTYPE html>
+</p><html></html>`,
+      errors: [
+        {
+          messageId: "missing",
+        },
+      ],
+    },
+    {
+      code: `---
+layout: default
+---
+<!-- comment -->
+<html>
+</html>
+`,
+      output: `---
+layout: default
+---
+<!DOCTYPE html>
+<!-- comment -->
+<html>
+</html>
+`,
+      languageOptions: {
+        parserOptions: {
+          frontmatter: true,
+        },
+      },
+      errors: [
+        {
+          messageId: "missing",
+        },
+      ],
+    },
   ],
 });
