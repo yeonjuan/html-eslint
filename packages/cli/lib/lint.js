@@ -1,42 +1,34 @@
-const Linter = require("eslint").Linter;
+const { Linter } = require("eslint");
 const htmlParser = require("@html-eslint/parser");
 const htmlPlugin = require("@html-eslint/eslint-plugin");
 const SCOPE = "@html-eslint";
 
-function createESLintConfig(config) {
-  return {
-    parser: "@html-eslint/parser",
-    rules: config.rules,
-  };
-}
-
-function getAllRules(plugin) {
-  return Object.entries(plugin.rules).reduce((rules, [name, rule]) => {
-    rules[`${SCOPE}/${name}`] = rule;
-    return rules;
-  }, {});
-}
-
 /**
  * @param {string} code
- * @param {object} rcConfig
+ * @param {object} config
  * @param {boolean} checkStyle
  */
 module.exports = function lint(code, config, checkStyle = false) {
   const linter = new Linter();
-  const allRules = getAllRules(htmlPlugin);
-  const eslintConfig = createESLintConfig(config, checkStyle);
+  const rules = { ...config.rules };
 
   if (!checkStyle) {
-    Object.entries(eslintConfig.rules).forEach(([key]) => {
-      if (allRules[key].meta.docs?.category === "Style") {
-        eslintConfig.rules[key] = "off";
+    Object.entries(htmlPlugin.rules).forEach(([name, rule]) => {
+      if (rule.meta.docs?.category === "Style") {
+        rules[`${SCOPE}/${name}`] = "off";
       }
     });
   }
 
-  linter.defineParser(`${SCOPE}/parser`, htmlParser);
-  linter.defineRules(allRules);
-
-  return linter.verify(code, eslintConfig);
+  return linter.verify(
+    code,
+    {
+      files: ["**/*.html"],
+      plugins: { [SCOPE]: htmlPlugin },
+      languageOptions: { parser: htmlParser },
+      linterOptions: { reportUnusedDisableDirectives: "off" },
+      rules,
+    },
+    { filename: "page.html" }
+  );
 };
