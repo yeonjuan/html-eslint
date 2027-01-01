@@ -12,11 +12,12 @@ import { AST_NODE_TYPES } from "../constants/node-types";
 
 /**
  * Adds quotes when the fix replaces an unquoted value (e.g. `rel=noopener`),
- * because the new value may contain spaces.
+ * because the new value may contain spaces. There is no fix when the new value
+ * contains both kinds of quotes.
  *
  * @param {RequireAttrsFix} fix
  * @param {SvelteElement} node
- * @returns {RequireAttrsFix}
+ * @returns {RequireAttrsFix | null}
  */
 function toSvelteFix({ range, text }, node) {
   const isUnquoted = node.startTag.attributes.some(
@@ -26,7 +27,11 @@ function toSvelteFix({ range, text }, node) {
       attr.value[0].range[0] === range[0] &&
       attr.value[0].range[1] === attr.range[1]
   );
-  return { range, text: isUnquoted ? `"${text}"` : text };
+  if (!isUnquoted) {
+    return { range, text };
+  }
+  const quote = [`"`, `'`].find((char) => !text.includes(char));
+  return quote ? { range, text: `${quote}${text}${quote}` } : null;
 }
 
 /** @type {RuleModule} */
@@ -85,17 +90,15 @@ const rule = {
       const adapter = createElementAdapter(node);
       const result = checkElement(adapter);
       for (const item of result) {
+        const fix = item.fix ? toSvelteFix(item.fix, node) : null;
         context.report({
           loc: item.loc,
           ...("messageId" in item
             ? { messageId: item.messageId }
             : { message: item.message }),
           data: item.data,
-          fix: item.fix
-            ? (
-                (fix) => (fixer) =>
-                  fixer.replaceTextRange(fix.range, fix.text)
-              )(toSvelteFix(item.fix, node))
+          fix: fix
+            ? (fixer) => fixer.replaceTextRange(fix.range, fix.text)
             : null,
         });
       }

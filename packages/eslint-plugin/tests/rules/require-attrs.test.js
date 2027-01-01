@@ -118,6 +118,24 @@ ruleTester.run("require-attrs", rule, {
       ],
     },
     {
+      code: `<a data-x=foo>a</a>`,
+      options: [{ tag: "a", attr: "data-x", value: 'say "hi"' }],
+      output: `<a data-x='say "hi"'>a</a>`,
+      errors: [{ messageId: "unexpected", line: 1, column: 4 }],
+    },
+    {
+      code: `<a data-x=foo>a</a>`,
+      options: [{ tag: "a", attr: "data-x", value: "it's" }],
+      output: `<a data-x="it's">a</a>`,
+      errors: [{ messageId: "unexpected", line: 1, column: 4 }],
+    },
+    {
+      code: `<a data-x=foo>a</a>`,
+      options: [{ tag: "a", attr: "data-x", value: `it's "hi"` }],
+      output: null,
+      errors: [{ messageId: "unexpected", line: 1, column: 4 }],
+    },
+    {
       code: `<a rel=noopener href=/a>a</a>`,
       options: [{ tag: "a", attr: "rel", value: "noopener noreferrer" }],
       output: `<a rel="noopener noreferrer" href=/a>a</a>`,
@@ -493,6 +511,12 @@ templateRuleTester.run("[template] require-attrs", rule, {
     },
   ],
   invalid: [
+    {
+      code: "html`<a data-x=foo>a</a>`",
+      options: [{ tag: "a", attr: "data-x", value: 'say "hi"' }],
+      output: "html`<a data-x='say \"hi\"'>a</a>`",
+      errors: [{ messageId: "unexpected", line: 1, column: 9 }],
+    },
     {
       code: "html`<a rel=noopener href=/a>a</a>`",
       options: [{ tag: "a", attr: "rel", value: "noopener noreferrer" }],
