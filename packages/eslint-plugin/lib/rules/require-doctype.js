@@ -2,6 +2,7 @@
 
 const { RULE_CATEGORY } = require("../constants");
 const { getRuleUrl } = require("./utils/rule");
+const { getSourceCode } = require("./utils/source-code");
 
 const MESSAGE_IDS = {
   MISSING: "missing",
@@ -28,7 +29,17 @@ module.exports = {
 
   create(context) {
     let hasDocType = false;
+    let start = 0;
     return {
+      Document(node) {
+        // A stray closing tag has a token but no node, a comment a node but no token.
+        const [firstToken] = getSourceCode(context).ast.tokens;
+        start = Math.min(
+          ...[node.children[0], firstToken]
+            .filter(Boolean)
+            .map(({ range }) => range[0])
+        );
+      },
       Doctype() {
         hasDocType = true;
       },
@@ -41,7 +52,10 @@ module.exports = {
             node,
             messageId: MESSAGE_IDS.MISSING,
             fix(fixer) {
-              return fixer.insertTextBeforeRange([0, 0], "<!DOCTYPE html>\n");
+              return fixer.insertTextBeforeRange(
+                [start, start],
+                "<!DOCTYPE html>\n"
+              );
             },
           });
         }
