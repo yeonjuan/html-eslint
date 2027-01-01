@@ -278,8 +278,13 @@ module.exports = {
        */
       const isOrderSensitive = (element) =>
         ORDER_SENSITIVE_WEIGHTS.includes(getWeight(element, adapter));
-      const orderSensitiveBefore = nonIgnoredChildren.filter(isOrderSensitive);
-      const orderSensitiveAfter = sortedNonIgnored.filter(isOrderSensitive);
+      // Ignored elements stay in place, but other elements can move past them
+      const remaining = [...sortedNonIgnored];
+      const sortedChildren = children.map((child) =>
+        shouldIgnoreElement(child) ? child : remaining.shift()
+      );
+      const orderSensitiveBefore = children.filter(isOrderSensitive);
+      const orderSensitiveAfter = sortedChildren.filter(isOrderSensitive);
       const isFixSafe = orderSensitiveBefore.every(
         (element, index) => element === orderSensitiveAfter[index]
       );

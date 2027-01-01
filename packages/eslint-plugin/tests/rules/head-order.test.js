@@ -484,7 +484,8 @@ ruleTester.run("head-order", rule, {
         },
       ],
     },
-    // With ignores - multiple ignore patterns
+    // With ignores - multiple ignore patterns. The stylesheet moves past the
+    // ignored sync script: suggestion only
     {
       code: `
 <html>
@@ -497,17 +498,7 @@ ruleTester.run("head-order", rule, {
 </head>
 </html>
       `,
-      output: `
-<html>
-<head>
-  <meta charset="UTF-8">
-  <title>Test</title>
-  <script src="analytics.js"></script>
-  <link rel="stylesheet" href="styles.css">
-  <link rel="preconnect" href="https://cdn.example.com">
-</head>
-</html>
-      `,
+      output: null,
       options: [
         {
           ignores: [
@@ -523,6 +514,58 @@ ruleTester.run("head-order", rule, {
             nextCategory: "META",
             currentCategory: "SYNC_STYLES",
           },
+          suggestions: [
+            {
+              messageId: "reorder",
+              output: `
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Test</title>
+  <script src="analytics.js"></script>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="preconnect" href="https://cdn.example.com">
+</head>
+</html>
+      `,
+            },
+          ],
+        },
+      ],
+    },
+    // With ignores - a sync script moves past an ignored stylesheet: suggestion only
+    {
+      code: `
+<html>
+<head>
+  <script src="measure.js"></script>
+  <title>Demo</title>
+  <link data-keep rel="stylesheet" href="vendor.css">
+  <meta charset="utf-8">
+</head>
+</html>
+      `,
+      output: null,
+      options: [{ ignores: [{ attrKeyPattern: "^data-keep$" }] }],
+      errors: [
+        {
+          messageId: "wrongOrder",
+          data: { nextCategory: "TITLE", currentCategory: "SYNC_SCRIPT" },
+          suggestions: [
+            {
+              messageId: "reorder",
+              output: `
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Demo</title>
+  <link data-keep rel="stylesheet" href="vendor.css">
+  <script src="measure.js"></script>
+</head>
+</html>
+      `,
+            },
+          ],
         },
       ],
     },
