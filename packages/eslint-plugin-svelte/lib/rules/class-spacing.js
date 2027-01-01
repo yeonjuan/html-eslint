@@ -11,7 +11,7 @@
 
 import { CLASS_SPACING_MESSAGE_IDS, classSpacing } from "@html-eslint/core";
 import { AST_NODE_TYPES } from "../constants/node-types.js";
-import { createAttributeValueAdapter } from "../adapters/attribute-value/factory.js";
+import { createClassValueAdapter } from "./utils/class.js";
 
 /** @type {RuleModule} */
 const rule = {
@@ -32,11 +32,15 @@ const rule = {
   },
 
   create(context) {
+    const sourceCode = context.sourceCode || context.getSourceCode();
     const ruleCore = classSpacing();
 
     /** @param {SvelteLiteral | Literal | TemplateLiteral} node */
     function checkLiteral(node) {
-      const adapter = createAttributeValueAdapter(node);
+      const adapter = createClassValueAdapter(node, sourceCode);
+      if (!adapter) {
+        return;
+      }
       const result = ruleCore.checkClassValue(adapter);
       for (const { loc, messageId, range } of result) {
         context.report({

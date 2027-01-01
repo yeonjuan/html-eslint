@@ -54,8 +54,26 @@ ruleTester.run("no-duplicate-classname", rule, {
       code: 'const x = classnames("foo", bar, "baz")',
       options: [{ callees: ["classnames"] }],
     },
+    {
+      code: "<div className={`foo \\\n bar \\\n baz`}></div>",
+    },
   ],
   invalid: [
+    {
+      code: "<div className={`foo\r\n  bar\r\n  foo`}></div>",
+      output: "<div className={`foo\r\n  bar\r\n  `}></div>",
+      errors: [{ messageId: "duplicateClass" }],
+    },
+    {
+      code: '<div className={"foo before:content-[\\u201C] foo"}></div>',
+      output: '<div className={"foo before:content-[\\u201C] "}></div>',
+      errors: [{ messageId: "duplicateClass" }],
+    },
+    {
+      code: '<div className="foo [&amp;>p]:mt-0 foo"></div>',
+      output: '<div className="foo [&amp;>p]:mt-0 "></div>',
+      errors: [{ messageId: "duplicateClass" }],
+    },
     // JSXAttribute with Literal
     {
       code: '<button className="foo foo"></button>',

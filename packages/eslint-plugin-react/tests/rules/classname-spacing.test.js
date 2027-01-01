@@ -81,6 +81,21 @@ ruleTester.run("classname-spacing", rule, {
   ],
   invalid: [
     {
+      code: "<div className={`foo\r\n  bar\r\n  baz  qux`}></div>",
+      output: "<div className={`foo\r\n  bar\r\n  baz qux`}></div>",
+      errors: [{ messageId: "extraSpacing", line: 3, column: 7 }],
+    },
+    {
+      code: '<div className={"before:content-[\\u201C]  foo"}></div>',
+      output: '<div className={"before:content-[\\u201C] foo"}></div>',
+      errors: [{ messageId: "extraSpacing" }],
+    },
+    {
+      code: '<div className="[&amp;>p]:mt-0  foo"></div>',
+      output: '<div className="[&amp;>p]:mt-0 foo"></div>',
+      errors: [{ messageId: "extraSpacing" }],
+    },
+    {
       code: '<button className=" foo"></button>',
       output: '<button className="foo"></button>',
       errors: [

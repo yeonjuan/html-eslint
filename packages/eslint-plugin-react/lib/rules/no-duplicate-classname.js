@@ -23,9 +23,7 @@ const {
   isLogicalExpression,
   isConditionalExpression,
 } = require("./utils/node");
-const {
-  createAttributeValueAdapter,
-} = require("../adapters/attribute-value/factory");
+const { createClassValueAdapter } = require("./utils/class");
 
 /** @type {RuleModule<[Option]>} */
 module.exports = {
@@ -62,6 +60,7 @@ module.exports = {
   },
 
   create(context) {
+    const sourceCode = context.sourceCode || context.getSourceCode();
     const options = context.options[0] || {};
     const callees = options.callees || [];
     const { checkClassValue } = noDuplicateClass();
@@ -82,7 +81,10 @@ module.exports = {
 
     /** @param {Literal | TemplateLiteral} node */
     function checkLiteral(node) {
-      const adapter = createAttributeValueAdapter(node);
+      const adapter = createClassValueAdapter(node, sourceCode);
+      if (!adapter) {
+        return;
+      }
       const result = checkClassValue(adapter);
       for (const { loc, messageId, range, data } of result) {
         context.report({
