@@ -30,8 +30,26 @@ ruleTester.run("no-tailing-spaces", rule, {
     {
       code: "<div>\n<PRE>  \n<code>line one  \n</code>\n</PRE>\n</div>\n",
     },
+    {
+      code: "<script>\nconst a = `x  \ny`;\n</script>",
+    },
   ],
   invalid: [
+    {
+      code: "<body>\r\n<script>\r\n// before  \r\nconst a = `  \r\nx`  \r\n</script>\r\n<script>\r\nconst b = 1;  \r\n</script>\r\n</body>",
+      output:
+        "<body>\r\n<script>\r\n// before\r\nconst a = `  \r\nx`\r\n</script>\r\n<script>\r\nconst b = 1;\r\n</script>\r\n</body>",
+      errors: [
+        { messageId: "trailingSpace", line: 3 },
+        { messageId: "trailingSpace", line: 5, column: 3 },
+        { messageId: "trailingSpace", line: 8 },
+      ],
+    },
+    {
+      code: "<script>\n// a single `  \n</script>",
+      output: "<script>\n// a single `\n</script>",
+      errors: [{ messageId: "trailingSpace", line: 2 }],
+    },
     {
       code: "<pre>\nline one  \n</pre>  \n",
       output: "<pre>\nline one  \n</pre>\n",
@@ -135,6 +153,12 @@ html\`<div>
     },
   ],
   invalid: [
+    {
+      code: "const page = html`<script>\r\nconst a = \\`  \r\nx\\`  \r\n</script>`;",
+      output:
+        "const page = html`<script>\r\nconst a = \\`  \r\nx\\`\r\n</script>`;",
+      errors: [{ messageId: "trailingSpace", line: 3, column: 4 }],
+    },
     {
       code: "html`<pre>\nline one  \n</pre>  \n<div></div>`",
       output: "html`<pre>\nline one  \n</pre>\n<div></div>`",

@@ -20,6 +20,7 @@ module.exports = {
 ## Rule Details
 
 Trailing spaces inside `<pre>`, `<xmp>` and `<textarea>` are not checked, because they are part of the content.
+The rule also skips trailing spaces between the first and last backticks in each `<script>`, including backticks in comments, to preserve the content of JavaScript template literals.
 
 Examples of **incorrect** code for this rule:
 

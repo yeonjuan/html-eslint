@@ -38,8 +38,21 @@ ruleTester.run("no-multiple-empty-lines", rule, {
       code: `<textarea>\nline one\n\n\n\nline two\n</textarea>`,
       options: [{ max: 1 }],
     },
+    {
+      code: "<script>\nconst a = `x\n\n\n\n\n\ny`;\n</script>",
+    },
   ],
   invalid: [
+    {
+      code: "<body>\r\n<script>\r\n\r\n\r\n\r\nconst a = `x\r\n\r\n\r\n\r\n\r\n\r\ny`;\r\n\r\n\r\n\r\n</script>\r\n<script>\r\n\r\n\r\n\r\nconst b = 1;\r\n</script>\r\n</body>",
+      output:
+        "<body>\r\n<script>\r\n\r\n\r\nconst a = `x\r\n\r\n\r\n\r\n\r\n\r\ny`;\r\n\r\n\r\n</script>\r\n<script>\r\n\r\n\r\nconst b = 1;\r\n</script>\r\n</body>",
+      errors: [
+        { messageId: "unexpected", line: 2 },
+        { messageId: "unexpected", line: 12 },
+        { messageId: "unexpected", line: 17 },
+      ],
+    },
     {
       code: `<pre>\nline one\n\n\nline two\n</pre>\n\n\n<div></div>`,
       output: `<pre>\nline one\n\n\nline two\n</pre>\n\n<div></div>`,
@@ -156,6 +169,12 @@ html\`
     },
   ],
   invalid: [
+    {
+      code: "const page = html`<script>\r\nconst a = \\`x\r\n\r\n\r\n\r\ny\\`;\r\n\r\n\r\n\r\n</script>`;",
+      output:
+        "const page = html`<script>\r\nconst a = \\`x\r\n\r\n\r\n\r\ny\\`;\r\n\r\n\r\n</script>`;",
+      errors: [{ messageId: "unexpected", line: 6 }],
+    },
     {
       code: `
 html\`<html>

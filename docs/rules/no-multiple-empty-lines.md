@@ -22,6 +22,7 @@ module.exports = {
 This rule disallows consecutive empty lines that exceed the allowed maximum.
 
 Empty lines inside `<pre>`, `<xmp>` and `<textarea>` are not checked, because they are part of the content.
+The rule also skips empty lines between the first and last backticks in each `<script>`, including backticks in comments, to preserve the content of JavaScript template literals.
 
 ### Options
 
