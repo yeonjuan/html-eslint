@@ -17,7 +17,11 @@ function requireRCConfig(path = ".htmleslintrc.js") {
   if (!nodeFs.existsSync(path)) {
     throw new Error("Cannot find config file.");
   }
-  return require(resolved);
+  const config = require(resolved);
+  if (!config.rules) {
+    throw new Error("Cannot find `rules` in config file.");
+  }
+  return config;
 }
 
 (function cli(argv) {
@@ -34,12 +38,11 @@ function requireRCConfig(path = ".htmleslintrc.js") {
 
   const [url] = parsed._;
   const config = requireRCConfig(parsed.config);
-  request(url).then((res) => {
+  request(url).then(async (res) => {
     const results = lint(res.data, config, parsed.checkStyle);
-    print(url, results);
+    await print(url, results);
     if (results.some((result) => result.fatal || result.severity === 2)) {
-      process.exit(1);
+      process.exitCode = 1;
     }
-    process.exit(0);
   });
 })(process.argv);
