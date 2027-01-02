@@ -4,6 +4,8 @@ const rule = require("../../lib/rules/no-trailing-spaces");
 const ruleTester = createRuleTester();
 const templateRuleTester = createRuleTester("espree");
 
+const script = "<script>  \nconst a = 1;  \n\n\n\nconst b = 2;  \n</script>";
+
 ruleTester.run("no-tailing-spaces", rule, {
   valid: [
     {
@@ -30,25 +32,20 @@ ruleTester.run("no-tailing-spaces", rule, {
     {
       code: "<div>\n<PRE>  \n<code>line one  \n</code>\n</PRE>\n</div>\n",
     },
-    {
-      code: "<script>\nconst a = `x  \ny`;\n</script>",
-    },
+    ...["\n", "\r\n"].map((lineEnding) => ({
+      code: script.replaceAll("\n", lineEnding),
+    })),
   ],
   invalid: [
     {
-      code: "<body>\r\n<script>\r\n// before  \r\nconst a = `  \r\nx`  \r\n</script>\r\n<script>\r\nconst b = 1;  \r\n</script>\r\n</body>",
+      code: '<div></div>  \n<script\n  type="module"  \n>  \nconst a = 1;  \n</script>  \n<div></div>',
       output:
-        "<body>\r\n<script>\r\n// before\r\nconst a = `  \r\nx`\r\n</script>\r\n<script>\r\nconst b = 1;\r\n</script>\r\n</body>",
+        '<div></div>\n<script\n  type="module"\n>  \nconst a = 1;  \n</script>\n<div></div>',
       errors: [
-        { messageId: "trailingSpace", line: 3 },
-        { messageId: "trailingSpace", line: 5, column: 3 },
-        { messageId: "trailingSpace", line: 8 },
+        { messageId: "trailingSpace", line: 1, column: 12, endColumn: 14 },
+        { messageId: "trailingSpace", line: 3, column: 16, endColumn: 18 },
+        { messageId: "trailingSpace", line: 6, column: 10, endColumn: 12 },
       ],
-    },
-    {
-      code: "<script>\n// a single `  \n</script>",
-      output: "<script>\n// a single `\n</script>",
-      errors: [{ messageId: "trailingSpace", line: 2 }],
     },
     {
       code: "<pre>\nline one  \n</pre>  \n",
@@ -151,13 +148,19 @@ html\`<div>
     {
       code: "html`<textarea>\nline one  \nline two</textarea>`",
     },
+    ...["\n", "\r\n"].map((lineEnding) => ({
+      code: "html`" + script.replaceAll("\n", lineEnding) + "`",
+    })),
   ],
   invalid: [
     {
-      code: "const page = html`<script>\r\nconst a = \\`  \r\nx\\`  \r\n</script>`;",
+      code: "html`<div></div>  \r\n<script>  \r\nconst a = 1;  \r\n</script>  \r\n<div></div>`",
       output:
-        "const page = html`<script>\r\nconst a = \\`  \r\nx\\`\r\n</script>`;",
-      errors: [{ messageId: "trailingSpace", line: 3, column: 4 }],
+        "html`<div></div>\r\n<script>  \r\nconst a = 1;  \r\n</script>\r\n<div></div>`",
+      errors: [
+        { messageId: "trailingSpace", line: 1, column: 17, endColumn: 19 },
+        { messageId: "trailingSpace", line: 4, column: 10, endColumn: 12 },
+      ],
     },
     {
       code: "html`<pre>\nline one  \n</pre>  \n<div></div>`",

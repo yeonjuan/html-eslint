@@ -4,6 +4,8 @@ const rule = require("../../lib/rules/no-multiple-empty-lines");
 const ruleTester = createRuleTester();
 const templateRuleTester = createRuleTester("espree");
 
+const script = "<script>\nconst a = 1;  \n\n\n\nconst b = 2;\n</script>";
+
 ruleTester.run("no-multiple-empty-lines", rule, {
   valid: [
     {
@@ -38,19 +40,19 @@ ruleTester.run("no-multiple-empty-lines", rule, {
       code: `<textarea>\nline one\n\n\n\nline two\n</textarea>`,
       options: [{ max: 1 }],
     },
-    {
-      code: "<script>\nconst a = `x\n\n\n\n\n\ny`;\n</script>",
-    },
+    ...["\n", "\r\n"].map((lineEnding) => ({
+      code: script.replaceAll("\n", lineEnding),
+    })),
   ],
   invalid: [
     {
-      code: "<body>\r\n<script>\r\n\r\n\r\n\r\nconst a = `x\r\n\r\n\r\n\r\n\r\n\r\ny`;\r\n\r\n\r\n\r\n</script>\r\n<script>\r\n\r\n\r\n\r\nconst b = 1;\r\n</script>\r\n</body>",
+      code: '<div></div>\n\n\n\n<script\n\n\n\n  type="module">\n\n\n\nconst a = 1;\n</script>\n\n\n\n<div></div>',
       output:
-        "<body>\r\n<script>\r\n\r\n\r\nconst a = `x\r\n\r\n\r\n\r\n\r\n\r\ny`;\r\n\r\n\r\n</script>\r\n<script>\r\n\r\n\r\nconst b = 1;\r\n</script>\r\n</body>",
+        '<div></div>\n\n\n<script\n\n\n  type="module">\n\n\n\nconst a = 1;\n</script>\n\n\n<div></div>',
       errors: [
-        { messageId: "unexpected", line: 2 },
-        { messageId: "unexpected", line: 12 },
-        { messageId: "unexpected", line: 17 },
+        { messageId: "unexpected", line: 1, endLine: 5 },
+        { messageId: "unexpected", line: 5, endLine: 9 },
+        { messageId: "unexpected", line: 14, endLine: 18 },
       ],
     },
     {
@@ -167,13 +169,19 @@ html\`
       code: "html`<pre>\nline one\n\n\n\nline two</pre>`",
       options: [{ max: 1 }],
     },
+    ...["\n", "\r\n"].map((lineEnding) => ({
+      code: "html`" + script.replaceAll("\n", lineEnding) + "`",
+    })),
   ],
   invalid: [
     {
-      code: "const page = html`<script>\r\nconst a = \\`x\r\n\r\n\r\n\r\ny\\`;\r\n\r\n\r\n\r\n</script>`;",
+      code: "html`<div></div>\r\n\r\n\r\n\r\n<script>\r\n\r\n\r\n\r\nconst a = 1;\r\n</script>\r\n\r\n\r\n\r\n<div></div>`",
       output:
-        "const page = html`<script>\r\nconst a = \\`x\r\n\r\n\r\n\r\ny\\`;\r\n\r\n\r\n</script>`;",
-      errors: [{ messageId: "unexpected", line: 6 }],
+        "html`<div></div>\r\n\r\n\r\n<script>\r\n\r\n\r\n\r\nconst a = 1;\r\n</script>\r\n\r\n\r\n<div></div>`",
+      errors: [
+        { messageId: "unexpected", line: 1, endLine: 5 },
+        { messageId: "unexpected", line: 10, endLine: 14 },
+      ],
     },
     {
       code: `
