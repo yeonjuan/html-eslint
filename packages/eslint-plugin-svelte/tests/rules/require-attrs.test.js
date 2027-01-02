@@ -6,6 +6,10 @@ const ruleTester = createRuleTester();
 ruleTester.run("require-attrs", rule, {
   valid: [
     {
+      code: `<img alt="" />`,
+      options: [{ tag: "img", attr: "alt", value: "" }],
+    },
+    {
       code: '<img alt="text" />',
       options: [{ tag: "img", attr: "alt" }],
     },
@@ -199,6 +203,18 @@ ruleTester.run("require-attrs", rule, {
       code: `<a data-x={"foo"}>a</a>`,
       options: [{ tag: "a", attr: "data-x", value: `it's "hi"` }],
       output: null,
+      errors: [{ messageId: "unexpected", line: 1, column: 4 }],
+    },
+    {
+      code: `<a rel="">a</a>`,
+      options: [{ tag: "a", attr: "rel", value: "noopener noreferrer" }],
+      output: `<a rel="noopener noreferrer">a</a>`,
+      errors: [{ messageId: "unexpected", line: 1, column: 4 }],
+    },
+    {
+      code: `<a rel = ''>a</a>`,
+      options: [{ tag: "a", attr: "rel", value: "noopener" }],
+      output: `<a rel = 'noopener'>a</a>`,
       errors: [{ messageId: "unexpected", line: 1, column: 4 }],
     },
     {

@@ -106,6 +106,30 @@ ruleTester.run("require-attrs", rule, {
   ],
   invalid: [
     {
+      code: `<a data-x="foo">a</a>`,
+      options: [{ tag: "a", attr: "data-x", value: `="a"` }],
+      output: `<a data-x='="a"'>a</a>`,
+      errors: [{ messageId: "unexpected", line: 1, column: 4 }],
+    },
+    {
+      code: `<a rel=>a</a>`,
+      options: [{ tag: "a", attr: "rel", value: "noopener" }],
+      output: `<a rel="noopener">a</a>`,
+      errors: [{ messageId: "unexpected", line: 1, column: 4 }],
+    },
+    {
+      code: `<a rel = >a</a>`,
+      options: [{ tag: "a", attr: "rel", value: "noopener" }],
+      output: `<a rel="noopener" >a</a>`,
+      errors: [{ messageId: "unexpected", line: 1, column: 4 }],
+    },
+    {
+      code: `<a rel="foo"=>a</a>`,
+      options: [{ tag: "a", attr: "rel", value: "noopener" }],
+      output: `<a rel="noopener"=>a</a>`,
+      errors: [{ messageId: "unexpected", line: 1, column: 4 }],
+    },
+    {
       code: `<a data-x="">a</a>`,
       options: [{ tag: "a", attr: "data-x", value: `say "hi"` }],
       output: `<a data-x='say "hi"'>a</a>`,

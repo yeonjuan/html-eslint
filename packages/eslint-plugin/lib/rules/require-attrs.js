@@ -36,6 +36,14 @@ const { createElementAdapter } = require("../adapters/factory");
  * @returns {RequireAttrsFix | null}
  */
 function toHTMLFix({ range, text }, node, sourceText) {
+  const isValueless = node.attributes.some(
+    (attr) => !attr.value && attr.key?.range[1] === range[0]
+  );
+  if (isValueless) {
+    // Reuse the `=` of an attribute without a value (`rel=`).
+    const [equals] = sourceText.slice(range[1]).match(/^\s*=/) || [""];
+    return { range: [range[0], range[1] + equals.length], text };
+  }
   const isUnquoted = node.attributes.some(
     (attr) => !attr.startWrapper && attr.value?.range[0] === range[0]
   );
@@ -105,7 +113,9 @@ module.exports = {
     function check(node) {
       const adapter = createElementAdapter(node);
       const result = checkElement(adapter);
-      const isFixable = !node.attributes.some((attr) => hasTemplate(attr.key));
+      const isFixable = !node.attributes.some(
+        (attr) => attr.key && hasTemplate(attr.key)
+      );
       for (const item of result) {
         const fix =
           item.fix && isFixable
