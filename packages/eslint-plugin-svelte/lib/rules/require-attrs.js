@@ -6,20 +6,27 @@
  * } from "../types.js"
  */
 
-import { requireAttrs, REQUIRE_ATTRS_MESSAGE_IDS } from "@html-eslint/core";
+import {
+  quoteAttrValue,
+  requireAttrs,
+  REQUIRE_ATTRS_MESSAGE_IDS,
+  swapAttrQuotes,
+} from "@html-eslint/core";
 import { createElementAdapter } from "../adapters/element/factory.js";
 import { AST_NODE_TYPES } from "../constants/node-types";
 
 /**
  * Adds quotes when the fix replaces an unquoted value (e.g. `rel=noopener`),
- * because the new value may contain spaces. There is no fix when the new value
- * contains both kinds of quotes.
+ * because the new value may contain spaces, and changes the quotes when the new
+ * value contains them. There is no fix when the new value contains both kinds
+ * of quotes.
  *
  * @param {RequireAttrsFix} fix
  * @param {SvelteElement} node
+ * @param {string} sourceText
  * @returns {RequireAttrsFix | null}
  */
-function toSvelteFix({ range, text }, node) {
+function toSvelteFix({ range, text }, node, sourceText) {
   const isUnquoted = node.startTag.attributes.some(
     (attr) =>
       attr.type === AST_NODE_TYPES.SvelteAttribute &&
@@ -28,10 +35,10 @@ function toSvelteFix({ range, text }, node) {
       attr.value[0].range[1] === attr.range[1]
   );
   if (!isUnquoted) {
-    return { range, text };
+    return swapAttrQuotes({ range, text }, sourceText);
   }
-  const quote = [`"`, `'`].find((char) => !text.includes(char));
-  return quote ? { range, text: `${quote}${text}${quote}` } : null;
+  const quoted = quoteAttrValue(text);
+  return quoted ? { range, text: quoted } : null;
 }
 
 /** @type {RuleModule} */
@@ -83,6 +90,7 @@ const rule = {
   },
 
   create(context) {
+    const sourceCode = context.sourceCode || context.getSourceCode();
     const { checkElement } = requireAttrs(context.options);
 
     /** @param {SvelteElement} node */
@@ -90,7 +98,9 @@ const rule = {
       const adapter = createElementAdapter(node);
       const result = checkElement(adapter);
       for (const item of result) {
-        const fix = item.fix ? toSvelteFix(item.fix, node) : null;
+        const fix = item.fix
+          ? toSvelteFix(item.fix, node, sourceCode.text)
+          : null;
         context.report({
           loc: item.loc,
           ...("messageId" in item

@@ -106,6 +106,60 @@ ruleTester.run("require-attrs", rule, {
   ],
   invalid: [
     {
+      code: `<a data-x="">a</a>`,
+      options: [{ tag: "a", attr: "data-x", value: `say "hi"` }],
+      output: `<a data-x='say "hi"'>a</a>`,
+      errors: [{ messageId: "unexpected", line: 1, column: 4 }],
+    },
+    {
+      code: `<a>a</a>`,
+      options: [{ tag: "a", attr: "data-x", value: `say "hi"` }],
+      output: `<a data-x='say "hi"'>a</a>`,
+      errors: [{ messageId: "missing", line: 1, column: 1 }],
+    },
+    {
+      code: `<a>a</a>`,
+      options: [{ tag: "a", attr: "data-x", value: `it's "hi"` }],
+      output: null,
+      errors: [{ messageId: "missing", line: 1, column: 1 }],
+    },
+    {
+      code: `<a data-x>a</a>`,
+      options: [{ tag: "a", attr: "data-x", value: `say "hi"` }],
+      output: `<a data-x='say "hi"'>a</a>`,
+      errors: [{ messageId: "unexpected", line: 1, column: 4 }],
+    },
+    {
+      code: `<a data-x>a</a>`,
+      options: [{ tag: "a", attr: "data-x", value: `it's "hi"` }],
+      output: null,
+      errors: [{ messageId: "unexpected", line: 1, column: 4 }],
+    },
+    {
+      code: `<a data-x="foo">a</a>`,
+      options: [{ tag: "a", attr: "data-x", value: `say "hi"` }],
+      output: `<a data-x='say "hi"'>a</a>`,
+      errors: [{ messageId: "unexpected", line: 1, column: 4 }],
+    },
+    {
+      code: `<a data-x='foo'>a</a>`,
+      options: [{ tag: "a", attr: "data-x", value: `say "hi"` }],
+      output: `<a data-x='say "hi"'>a</a>`,
+      errors: [{ messageId: "unexpected", line: 1, column: 4 }],
+    },
+    {
+      code: `<a data-x='foo'>a</a>`,
+      options: [{ tag: "a", attr: "data-x", value: `it's` }],
+      output: `<a data-x="it's">a</a>`,
+      errors: [{ messageId: "unexpected", line: 1, column: 4 }],
+    },
+    {
+      code: `<a data-x="foo">a</a>`,
+      options: [{ tag: "a", attr: "data-x", value: `it's "hi"` }],
+      output: null,
+      errors: [{ messageId: "unexpected", line: 1, column: 4 }],
+    },
+    {
       code: `<IMG SRC="a.png" LOADING="eager">`,
       options: [{ tag: "img", attr: "loading", value: "lazy" }],
       output: `<IMG SRC="a.png" LOADING="lazy">`,
@@ -511,6 +565,18 @@ templateRuleTester.run("[template] require-attrs", rule, {
     },
   ],
   invalid: [
+    {
+      code: "html`<a>a</a>`",
+      options: [{ tag: "a", attr: "data-x", value: 'say "hi"' }],
+      output: "html`<a data-x='say \"hi\"'>a</a>`",
+      errors: [{ messageId: "missing", line: 1, column: 6 }],
+    },
+    {
+      code: 'html`<a data-x="foo">a</a>`',
+      options: [{ tag: "a", attr: "data-x", value: 'say "hi"' }],
+      output: "html`<a data-x='say \"hi\"'>a</a>`",
+      errors: [{ messageId: "unexpected", line: 1, column: 9 }],
+    },
     {
       code: "html`<a data-x=foo>a</a>`",
       options: [{ tag: "a", attr: "data-x", value: 'say "hi"' }],

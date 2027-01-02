@@ -4,6 +4,9 @@ import rule from "../../lib/rules/require-attrs.js";
 const ruleTester = createRuleTester();
 
 const alt = [{ tag: "img", attr: "alt", value: "text" }];
+const doubleQuotes = [{ tag: "img", attr: "alt", value: 'say "hi"' }];
+const singleQuote = [{ tag: "img", attr: "alt", value: "it's" }];
+const bothQuotes = [{ tag: "img", attr: "alt", value: `it's "hi"` }];
 const disabled = [{ tag: "input", attr: "disabled", value: true }];
 const enabled = [{ tag: "input", attr: "disabled", value: false }];
 
@@ -42,6 +45,55 @@ ruleTester.run("require-attrs", rule, {
     },
   ],
   invalid: [
+    invalid(`<img />`, `<img alt='say "hi"' />`, doubleQuotes, {
+      messageId: "missing",
+      column: 1,
+    }),
+    invalid(`<img />`, null, bothQuotes, {
+      messageId: "missing",
+      column: 1,
+    }),
+    invalid(`<img alt />`, `<img alt='say "hi"' />`, doubleQuotes, {
+      messageId: "unexpected",
+      column: 6,
+    }),
+    invalid(`<img alt />`, null, bothQuotes, {
+      messageId: "unexpected",
+      column: 6,
+    }),
+    invalid(`<img alt=foo />`, `<img alt='say "hi"' />`, doubleQuotes, {
+      messageId: "unexpected",
+      column: 6,
+    }),
+    invalid(`<img alt=foo />`, null, bothQuotes, {
+      messageId: "unexpected",
+      column: 6,
+    }),
+    invalid(`<img alt="foo" />`, `<img alt='say "hi"' />`, doubleQuotes, {
+      messageId: "unexpected",
+      column: 6,
+    }),
+    invalid(`<img alt='foo' />`, `<img alt="it's" />`, singleQuote, {
+      messageId: "unexpected",
+      column: 6,
+    }),
+    invalid(`<img alt="foo" />`, null, bothQuotes, {
+      messageId: "unexpected",
+      column: 6,
+    }),
+    // A string in an expression is inside two kinds of quotes
+    invalid(`<img :alt="'foo'" />`, null, doubleQuotes, {
+      messageId: "unexpected",
+      column: 6,
+    }),
+    invalid(`<img :alt="'foo'" />`, null, singleQuote, {
+      messageId: "unexpected",
+      column: 6,
+    }),
+    invalid('<img :alt="`foo`" />', '<img :alt="`it\'s`" />', singleQuote, {
+      messageId: "unexpected",
+      column: 6,
+    }),
     invalid("<img />", null, [{ tag: "img", attr: "alt" }], {
       messageId: "missing",
       column: 1,
