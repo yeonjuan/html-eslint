@@ -63,7 +63,12 @@ module.exports = {
       Tag(node) {
         if (node.name === "link") {
           const rel = findAttr(node, "rel");
-          if (rel?.value?.value === "stylesheet") {
+          if (
+            rel?.value?.value
+              .toLowerCase()
+              .split(/[\t\n\f\r ]+/)
+              .includes("stylesheet")
+          ) {
             check(node, "text/css");
           }
         }

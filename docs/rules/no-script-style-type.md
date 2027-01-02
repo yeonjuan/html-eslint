@@ -39,6 +39,10 @@ Examples of **incorrect** code for this rule:
 ```
 
 ```html,incorrect
+<link type="text/css" rel="alternate stylesheet" title="Dark" href="https://dark.css" />
+```
+
+```html,incorrect
 <style type="text/css"></style>
 ```
 
