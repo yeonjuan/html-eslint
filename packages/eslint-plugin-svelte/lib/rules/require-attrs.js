@@ -1,5 +1,8 @@
 /**
- * @import {RequireAttrsFix} from "@html-eslint/core"
+ * @import {
+ *   RequireAttrsFix,
+ *   RequireAttrsResult
+ * } from "@html-eslint/core"
  * @import {
  *   RuleModule,
  *   SvelteElement
@@ -39,6 +42,23 @@ function toSvelteFix({ range, text }, node, sourceText) {
   }
   const quoted = quoteAttrValue(text);
   return quoted ? { range, text: quoted } : null;
+}
+
+/**
+ * A value mixing text and expressions (`alt="a{b}"`) is dynamic, so it can't be
+ * compared with the expected value.
+ *
+ * @param {RequireAttrsResult[number]} item
+ * @param {SvelteElement} node
+ * @returns {boolean}
+ */
+function isMixedValue(item, node) {
+  return node.startTag.attributes.some(
+    (attr) =>
+      attr.type === AST_NODE_TYPES.SvelteAttribute &&
+      attr.value.length > 1 &&
+      attr.loc === item.loc
+  );
 }
 
 /** @type {RuleModule} */
@@ -98,6 +118,7 @@ const rule = {
       const adapter = createElementAdapter(node);
       const result = checkElement(adapter);
       for (const item of result) {
+        if (isMixedValue(item, node)) continue;
         const fix = item.fix
           ? toSvelteFix(item.fix, node, sourceCode.text)
           : null;
