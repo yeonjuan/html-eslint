@@ -322,8 +322,8 @@ function isPreformattedTag(node) {
 }
 
 /**
- * Returns the content ranges of elements that keep their whitespace as is
- * (`<pre>`, `<xmp>`, `<textarea>`), so whitespace fixes can skip them.
+ * Returns the content ranges of `<pre>`, `<xmp>`, `<textarea>`, and `<script>`
+ * that whitespace fixes should skip.
  *
  * @param {{ children?: BaseNode[] }} node
  * @returns {AST.Range[]}
@@ -332,6 +332,10 @@ function getPreformattedRanges(node) {
   /** @type {AST.Range[]} */
   const ranges = [];
   for (const child of node.children || []) {
+    if (isScript(child) && child.value) {
+      ranges.push(child.value.range);
+      continue;
+    }
     if (!isTag(child)) {
       continue;
     }

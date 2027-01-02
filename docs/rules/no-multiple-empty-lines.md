@@ -21,7 +21,7 @@ module.exports = {
 
 This rule disallows consecutive empty lines that exceed the allowed maximum.
 
-Empty lines inside `<pre>`, `<xmp>` and `<textarea>` are not checked, because they are part of the content.
+Empty lines inside `<pre>`, `<xmp>`, `<textarea>`, and `<script>` are not checked.
 
 ### Options
 

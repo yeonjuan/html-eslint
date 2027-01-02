@@ -4,6 +4,8 @@ const rule = require("../../lib/rules/no-multiple-empty-lines");
 const ruleTester = createRuleTester();
 const templateRuleTester = createRuleTester("espree");
 
+const script = "<script>\nconst a = 1;  \n\n\n\nconst b = 2;\n</script>";
+
 ruleTester.run("no-multiple-empty-lines", rule, {
   valid: [
     {
@@ -38,8 +40,21 @@ ruleTester.run("no-multiple-empty-lines", rule, {
       code: `<textarea>\nline one\n\n\n\nline two\n</textarea>`,
       options: [{ max: 1 }],
     },
+    ...["\n", "\r\n"].map((lineEnding) => ({
+      code: script.replaceAll("\n", lineEnding),
+    })),
   ],
   invalid: [
+    {
+      code: '<div></div>\n\n\n\n<script\n\n\n\n  type="module">\n\n\n\nconst a = 1;\n</script>\n\n\n\n<div></div>',
+      output:
+        '<div></div>\n\n\n<script\n\n\n  type="module">\n\n\n\nconst a = 1;\n</script>\n\n\n<div></div>',
+      errors: [
+        { messageId: "unexpected", line: 1, endLine: 5 },
+        { messageId: "unexpected", line: 5, endLine: 9 },
+        { messageId: "unexpected", line: 14, endLine: 18 },
+      ],
+    },
     {
       code: `<pre>\nline one\n\n\nline two\n</pre>\n\n\n<div></div>`,
       output: `<pre>\nline one\n\n\nline two\n</pre>\n\n<div></div>`,
@@ -154,8 +169,20 @@ html\`
       code: "html`<pre>\nline one\n\n\n\nline two</pre>`",
       options: [{ max: 1 }],
     },
+    ...["\n", "\r\n"].map((lineEnding) => ({
+      code: "html`" + script.replaceAll("\n", lineEnding) + "`",
+    })),
   ],
   invalid: [
+    {
+      code: "html`<div></div>\r\n\r\n\r\n\r\n<script>\r\n\r\n\r\n\r\nconst a = 1;\r\n</script>\r\n\r\n\r\n\r\n<div></div>`",
+      output:
+        "html`<div></div>\r\n\r\n\r\n<script>\r\n\r\n\r\n\r\nconst a = 1;\r\n</script>\r\n\r\n\r\n<div></div>`",
+      errors: [
+        { messageId: "unexpected", line: 1, endLine: 5 },
+        { messageId: "unexpected", line: 10, endLine: 14 },
+      ],
+    },
     {
       code: `
 html\`<html>
