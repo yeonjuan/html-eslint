@@ -15,30 +15,35 @@ const { RULE_CATEGORY } = require("../constants");
 const { createVisitors } = require("./utils/visitors");
 const { getRuleUrl } = require("./utils/rule");
 const { hasTemplate } = require("./utils/node");
+const { getSourceCode } = require("./utils/source-code");
 const {
+  quoteAttrValue,
   requireAttrs,
   REQUIRE_ATTRS_MESSAGE_IDS,
+  swapAttrQuotes,
 } = require("@html-eslint/core");
 const { createElementAdapter } = require("../adapters/factory");
 
 /**
  * Adds quotes when the fix replaces an unquoted value (e.g. `rel=noopener`),
- * because the new value may contain spaces. There is no fix when the new value
- * contains both kinds of quotes.
+ * because the new value may contain spaces, and changes the quotes when the new
+ * value contains them. There is no fix when the new value contains both kinds
+ * of quotes.
  *
  * @param {RequireAttrsFix} fix
  * @param {Tag | StyleTag | ScriptTag} node
+ * @param {string} sourceText
  * @returns {RequireAttrsFix | null}
  */
-function toHTMLFix({ range, text }, node) {
+function toHTMLFix({ range, text }, node, sourceText) {
   const isUnquoted = node.attributes.some(
     (attr) => !attr.startWrapper && attr.value?.range[0] === range[0]
   );
   if (!isUnquoted) {
-    return { range, text };
+    return swapAttrQuotes({ range, text }, sourceText);
   }
-  const quote = [`"`, `'`].find((char) => !text.includes(char));
-  return quote ? { range, text: `${quote}${text}${quote}` } : null;
+  const quoted = quoteAttrValue(text);
+  return quoted ? { range, text: quoted } : null;
 }
 
 /** @type {RuleModule<RequireAttrsOptions>} */
@@ -91,6 +96,7 @@ module.exports = {
   },
 
   create(context) {
+    const sourceCode = getSourceCode(context);
     const { checkElement } = requireAttrs(context.options || [], {
       ignoreAttrCase: true,
     });
@@ -101,7 +107,10 @@ module.exports = {
       const result = checkElement(adapter);
       const isFixable = !node.attributes.some((attr) => hasTemplate(attr.key));
       for (const item of result) {
-        const fix = item.fix && isFixable ? toHTMLFix(item.fix, node) : null;
+        const fix =
+          item.fix && isFixable
+            ? toHTMLFix(item.fix, node, sourceCode.text)
+            : null;
         context.report({
           loc: item.loc,
           ...("messageId" in item

@@ -2,6 +2,7 @@
 const {
   requireAttrs,
   REQUIRE_ATTRS_MESSAGE_IDS,
+  swapAttrQuotes,
 } = require("@html-eslint/core");
 const { AST_NODE_TYPES } = require("../constants/node-types");
 const { createElementAdapter } = require("../adapters/element/factory");
@@ -57,6 +58,7 @@ module.exports = {
   },
 
   create(context) {
+    const sourceCode = context.sourceCode || context.getSourceCode();
     const { checkElement } = requireAttrs(context.options);
 
     return {
@@ -71,17 +73,15 @@ module.exports = {
         const adapter = createElementAdapter(node);
         const result = checkElement(adapter);
         for (const item of result) {
+          const fix = item.fix && swapAttrQuotes(item.fix, sourceCode.text);
           context.report({
             loc: item.loc,
             ...("messageId" in item
               ? { messageId: item.messageId }
               : { message: item.message }),
             data: item.data,
-            fix: item.fix
-              ? (
-                  (fix) => (fixer) =>
-                    fixer.replaceTextRange(fix.range, fix.text)
-                )(item.fix)
+            fix: fix
+              ? (fixer) => fixer.replaceTextRange(fix.range, fix.text)
               : null,
           });
         }

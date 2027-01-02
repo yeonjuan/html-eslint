@@ -108,6 +108,35 @@ function matchesBooleanValue(expected, valueAdapter) {
 }
 
 /**
+ * Wraps the value in quotes that it doesn't contain. Returns `null` when it
+ * contains both kinds of quotes.
+ *
+ * @param {string} value
+ * @returns {string | null}
+ */
+export function quoteAttrValue(value) {
+  const quote = [`"`, `'`].find((char) => !value.includes(char));
+  return quote ? `${quote}${value}${quote}` : null;
+}
+
+/**
+ * Changes the quotes around the replaced value when the new value contains
+ * them. Returns `null` when no other quotes can be used.
+ *
+ * @param {RequireAttrsFix} fix
+ * @param {string} sourceText
+ * @returns {RequireAttrsFix | null}
+ */
+export function swapAttrQuotes({ range, text }, sourceText) {
+  const quote = sourceText[range[0] - 1];
+  if (!/["'`]/.test(quote) || !text.includes(quote)) {
+    return { range, text };
+  }
+  const quoted = quoteAttrValue(text);
+  return quoted ? { range: [range[0] - 1, range[1] + 1], text: quoted } : null;
+}
+
+/**
  * @param {ElementAdapter} adapter
  * @param {string} attrName
  * @param {string | boolean | undefined} value
@@ -118,13 +147,13 @@ function createMissingAttrFix(adapter, attrName, value) {
     return undefined;
   }
   const openStartEnd = adapter.getOpenStartRange()[1];
-  const text =
-    typeof value === "boolean"
-      ? value
-        ? ` ${attrName}`
-        : ` ${attrName}={false}`
-      : ` ${attrName}="${value}"`;
-  return { range: [openStartEnd, openStartEnd], text };
+  /** @type {[number, number]} */
+  const range = [openStartEnd, openStartEnd];
+  if (typeof value === "boolean") {
+    return { range, text: value ? ` ${attrName}` : ` ${attrName}={false}` };
+  }
+  const quoted = quoteAttrValue(value);
+  return quoted ? { range, text: ` ${attrName}=${quoted}` } : undefined;
 }
 
 /**
@@ -295,10 +324,10 @@ export function requireAttrs(options, { ignoreAttrCase = false } = {}) {
                 }
               } else if (key) {
                 const keyEnd = key.getRange()[1];
-                fix = {
-                  range: [keyEnd, keyEnd],
-                  text: `="${option.value}"`,
-                };
+                const quoted = quoteAttrValue(option.value);
+                if (quoted) {
+                  fix = { range: [keyEnd, keyEnd], text: `=${quoted}` };
+                }
               }
             }
             result.push({
