@@ -15,7 +15,7 @@ import {
 } from "@html-eslint/core";
 import { AST_NODE_TYPES } from "../constants/node-types.js";
 import { isLiteral, isTemplateLiteral } from "./utils/node.js";
-import { createAttributeValueAdapter } from "../adapters/attribute-value/factory.js";
+import { createClassValueAdapter } from "./utils/class.js";
 
 /** @type {RuleModule} */
 const rule = {
@@ -36,11 +36,15 @@ const rule = {
   },
 
   create(context) {
+    const sourceCode = context.sourceCode || context.getSourceCode();
     const { checkClassValue } = noDuplicateClass();
 
     /** @param {SvelteLiteral | Literal | TemplateLiteral} node */
     function checkLiteral(node) {
-      const adapter = createAttributeValueAdapter(node);
+      const adapter = createClassValueAdapter(node, sourceCode);
+      if (!adapter) {
+        return;
+      }
       const result = checkClassValue(adapter);
       for (const { loc, messageId, range, data } of result) {
         context.report({

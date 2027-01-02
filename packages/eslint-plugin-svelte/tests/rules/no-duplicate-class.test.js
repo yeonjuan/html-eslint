@@ -26,8 +26,21 @@ ruleTester.run("no-duplicate-class", rule, {
     {
       code: `<button class="foo {bar}"></button>`,
     },
+    {
+      code: "<div class={`foo \\\n bar \\\n baz`}></div>",
+    },
   ],
   invalid: [
+    {
+      code: "<div class={`foo\r\n  bar\r\n  foo`}></div>",
+      output: "<div class={`foo\r\n  bar\r\n  `}></div>",
+      errors: [{ messageId: "duplicateClass" }],
+    },
+    {
+      code: '<div class={"foo before:content-[\\u201C] foo"}></div>',
+      output: '<div class={"foo before:content-[\\u201C] "}></div>',
+      errors: [{ messageId: "duplicateClass" }],
+    },
     {
       code: `<button class="foo foo"></button>`,
       output: `<button class="foo "></button>`,

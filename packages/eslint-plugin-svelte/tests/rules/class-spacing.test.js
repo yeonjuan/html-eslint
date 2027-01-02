@@ -65,6 +65,16 @@ baz
   ],
   invalid: [
     {
+      code: "<div class={`foo\r\n  bar\r\n  baz  qux`}></div>",
+      output: "<div class={`foo\r\n  bar\r\n  baz qux`}></div>",
+      errors: [{ messageId: "extraSpacing", line: 3, column: 7 }],
+    },
+    {
+      code: '<div class={"before:content-[\\u201C]  foo"}></div>',
+      output: '<div class={"before:content-[\\u201C] foo"}></div>',
+      errors: [{ messageId: "extraSpacing" }],
+    },
+    {
       code: '<p class="foo\r\n bar  baz\r\n qux  quux"></p>',
       output: '<p class="foo\r\n bar baz\r\n qux quux"></p>',
       errors: [
