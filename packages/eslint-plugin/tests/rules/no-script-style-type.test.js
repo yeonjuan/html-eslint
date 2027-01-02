@@ -15,6 +15,15 @@ ruleTester.run("no-script-style-type", rule, {
     {
       code: '<link rel="stylesheet" href="https://styles.css" />',
     },
+    {
+      code: '<link type="text/css" rel="stylesheets" href="https://styles.css" />',
+    },
+    {
+      code: '<link type="text/css" rel="alternate\u00a0stylesheet" href="https://styles.css" />',
+    },
+    {
+      code: '<link type="text/less" rel="Stylesheet" href="https://styles.less" />',
+    },
   ],
   invalid: [
     {
@@ -44,6 +53,40 @@ ruleTester.run("no-script-style-type", rule, {
         },
       ],
     },
+    {
+      code: '<link type="text/css" rel="Stylesheet" href="https://styles.css" />',
+      output: '<link  rel="Stylesheet" href="https://styles.css" />',
+      errors: [
+        {
+          messageId: "unnecessary",
+          line: 1,
+          column: 7,
+        },
+      ],
+    },
+    {
+      code: '<link type="text/css" rel="alternate stylesheet" title="Dark" href="https://dark.css" />',
+      output:
+        '<link  rel="alternate stylesheet" title="Dark" href="https://dark.css" />',
+      errors: [
+        {
+          messageId: "unnecessary",
+          line: 1,
+          column: 7,
+        },
+      ],
+    },
+    {
+      code: '<link type="text/css" rel=" stylesheet\tpreload " href="https://styles.css" />',
+      output: '<link  rel=" stylesheet\tpreload " href="https://styles.css" />',
+      errors: [
+        {
+          messageId: "unnecessary",
+          line: 1,
+          column: 7,
+        },
+      ],
+    },
   ],
 });
 
@@ -52,8 +95,23 @@ templateRuleTester.run("[template] no-script-style-type", rule, {
     {
       code: 'html`<script src="https://script.js"></script>"`',
     },
+    {
+      code: 'html`<link type="text/css" rel="stylesheets" href="https://styles.css" />`',
+    },
   ],
   invalid: [
+    {
+      code: 'html`<link type="text/css" rel="alternate Stylesheet" title="Dark" href="https://dark.css" />`',
+      output:
+        'html`<link  rel="alternate Stylesheet" title="Dark" href="https://dark.css" />`',
+      errors: [
+        {
+          messageId: "unnecessary",
+          line: 1,
+          column: 12,
+        },
+      ],
+    },
     {
       code: 'html`<script type="text/javascript" src="https://script.js"></script>`',
       output: 'html`<script  src="https://script.js"></script>`',
