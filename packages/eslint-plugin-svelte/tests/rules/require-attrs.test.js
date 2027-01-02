@@ -46,6 +46,31 @@ ruleTester.run("require-attrs", rule, {
       code: "<img alt={`text${someVar}`} />",
       options: [{ tag: "img", attr: "alt", value: "text" }],
     },
+    // text mixed with expressions — skip value comparison
+    {
+      code: '<img alt="text {someVar}" />',
+      options: [{ tag: "img", attr: "alt", value: "text" }],
+    },
+    {
+      code: "<img alt='{someVar} text' />",
+      options: [{ tag: "img", attr: "alt", value: "text" }],
+    },
+    {
+      code: "<img alt=text{someVar} />",
+      options: [{ tag: "img", attr: "alt", value: "text" }],
+    },
+    {
+      code: '<img alt="{someVar}{otherVar}" />',
+      options: [{ tag: "img", attr: "alt", value: "text" }],
+    },
+    {
+      code: '<img alt="text {someVar}" />',
+      options: [{ tag: "img", attr: "alt", value: "" }],
+    },
+    {
+      code: '<input disabled="text {someVar}" />',
+      options: [{ tag: "input", attr: "disabled", value: false }],
+    },
     // value: true — bare attribute and {true}
     {
       code: "<input disabled />",
@@ -295,6 +320,28 @@ ruleTester.run("require-attrs", rule, {
           line: 1,
           column: 6,
           message: "Unexpected 'alt' attribute value. 'text' is expected",
+        },
+      ],
+    },
+    // only the attribute mixing text and expressions is skipped
+    {
+      code: '<a rel="text {someVar}" target="wrong">a</a>',
+      options: [
+        { tag: "a", attr: "rel", value: "noopener" },
+        { tag: "a", attr: "target", value: "_blank" },
+        { tag: "a", attr: "href", value: "/a" },
+      ],
+      output: '<a href="/a" rel="text {someVar}" target="_blank">a</a>',
+      errors: [
+        {
+          line: 1,
+          column: 1,
+          message: "Missing 'href' attribute on 'a' tag",
+        },
+        {
+          line: 1,
+          column: 25,
+          message: "Unexpected 'target' attribute value. '_blank' is expected",
         },
       ],
     },

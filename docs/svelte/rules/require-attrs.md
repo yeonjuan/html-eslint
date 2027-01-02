@@ -55,7 +55,7 @@ This rule takes an array of option objects:
   - A string requires that exact attribute value.
   - `true` requires the boolean form: a bare attribute (`disabled`) or `disabled={true}`.
   - `false` requires `disabled={false}`.
-  - Dynamic values (`disabled={someVar}`, shorthand `{disabled}`) are not compared.
+  - Dynamic values (`disabled={someVar}`, `alt="text {someVar}"`, shorthand `{disabled}`) are not compared.
 - `message` (`string`, _optional_): custom error message.
 - `conditions` (`array`, _optional_): conditions that must all be true before the attribute is enforced.
 
