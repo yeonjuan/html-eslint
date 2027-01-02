@@ -3,9 +3,18 @@ const rule = require("../../lib/rules/require-explicit-size");
 
 const ruleTester = createRuleTester();
 const templateRuleTester = createRuleTester("espree");
+const allowSrcPatterns = ["^https://images\\.example\\.org/"];
 
 ruleTester.run("require-explicit-size", rule, {
   valid: [
+    {
+      code: '<img src="https://images.example.org/photo.jpg">',
+      options: [{ allowSrcPatterns }],
+    },
+    {
+      code: '<iframe src="https://images.example.org/embed"></iframe>',
+      options: [{ allowSrcPatterns }],
+    },
     {
       code: "<div></div>",
     },
@@ -49,6 +58,30 @@ ruleTester.run("require-explicit-size", rule, {
     },
   ],
   invalid: [
+    {
+      code: '<img src="https://images.example.org/photo.jpg">',
+      errors: [{ messageId: "missingHeight" }, { messageId: "missingWidth" }],
+    },
+    {
+      code: '<img src="https://images.example.org/photo.jpg" width="100">',
+      options: [{ allowSrcPatterns: [] }],
+      errors: [{ messageId: "missingHeight" }],
+    },
+    {
+      code: '<img src="/photo.jpg" height="100">',
+      options: [{ allowSrcPatterns }],
+      errors: [{ messageId: "missingWidth" }],
+    },
+    {
+      code: '<img src="https://images.example.org.other/photo.jpg" width="100">',
+      options: [{ allowSrcPatterns }],
+      errors: [{ messageId: "missingHeight" }],
+    },
+    {
+      code: "<img>",
+      options: [{ allowSrcPatterns: [".*"] }],
+      errors: [{ messageId: "missingHeight" }, { messageId: "missingWidth" }],
+    },
     {
       code: `<img width="200px">`,
       errors: [
@@ -102,6 +135,10 @@ ruleTester.run("require-explicit-size", rule, {
 
 templateRuleTester.run("[template] require-explicit-size", rule, {
   valid: [
+    {
+      code: 'html`<img src="https://images.example.org/photo.jpg">`',
+      options: [{ allowSrcPatterns }],
+    },
     {
       code: "html`<div></div>`",
     },

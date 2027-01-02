@@ -40,11 +40,13 @@ This rule has an object option:
 
 - `"allowClass"`: An array of class names. If an element has one of these classes, it will be exempt from this rule.
 - `"allowId"`: An array of IDs. If an element has one of these IDs, it will be exempt from this rule.
+- `"allowSrcPatterns"`: An array of regular expression strings. An `img` or `iframe` is exempt if its non-empty `src` value matches any pattern.
 
 ```ts
 "@html-eslint/require-explicit-size": ["error", {
   "allowClass": string[];
   "allowId": string[];
+  "allowSrcPatterns": string[];
 }]
 ```
 
@@ -53,6 +55,19 @@ Examples of **correct** code for the `{ "allowClass": ["foo"], "allowId": ["bar"
 ```html,correct
 <img class="foo">
 <iframe id="bar"></iframe>
+```
+
+To exempt images hosted on `https://images.example.org/` while still checking local images, anchor the pattern to the start of the URL and include the slash after the hostname:
+
+```js,.eslintrc.js
+module.exports = {
+  rules: {
+    "@html-eslint/require-explicit-size": [
+      "error",
+      { allowSrcPatterns: ["^https://images\\.example\\.org/"] },
+    ],
+  },
+};
 ```
 
 ## Further Reading
